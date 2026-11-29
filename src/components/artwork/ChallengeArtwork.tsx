@@ -246,7 +246,7 @@ export function ChallengeIcon({ id, className }: { id: ChallengeId; className?: 
     case 2:
       return (
         <span className={`relative inline-flex shrink-0 items-center justify-center ${cls}`} aria-hidden="true">
-          <Drone className="h-[82%] w-[82%] text-[#00aaff]" strokeWidth={1.5} />
+          <Drone className="h-[82%] w-[82%]" strokeWidth={1.5} />
           <AlertTriangle className="absolute bottom-0 right-0 h-[38%] w-[38%] rounded-full bg-[#061433] p-[2px] text-orange-400" strokeWidth={2.5} />
         </span>
       );
@@ -255,7 +255,7 @@ export function ChallengeIcon({ id, className }: { id: ChallengeId; className?: 
     case 3:
       return (
         <span className={`relative inline-flex shrink-0 items-center justify-center ${cls}`} aria-hidden="true">
-          <BotMessageSquare className="h-[82%] w-[82%] text-[#00aaff]" strokeWidth={1.5} />
+          <BotMessageSquare className="h-[82%] w-[82%]" strokeWidth={1.5} />
         </span>
       );
 
