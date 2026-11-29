@@ -139,7 +139,7 @@ export function AdventureIntro({ isOpen, playerName, onStart }: AdventureIntroPr
             {!isVideoPlaying && (
               <motion.div
                 key="opening"
-                className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-5xl items-end justify-center px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-24 sm:px-10 sm:pb-12 sm:pt-28"
+                className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-5xl items-end justify-center px-5 pb-[max(3rem,env(safe-area-inset-bottom))] pt-24 sm:px-10 sm:pb-14 sm:pt-28"
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -18 }}
@@ -171,7 +171,7 @@ export function AdventureIntro({ isOpen, playerName, onStart }: AdventureIntroPr
                       ref={actionButtonRef}
                       type="button"
                       onClick={startStory}
-                      className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#F5C542] to-[#FDE68A] px-8 py-3 text-sm font-black uppercase tracking-wider text-[#07132E] shadow-[0_8px_30px_rgba(245,197,66,0.45)] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/70 sm:mt-7"
+                      className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full border border-[#FFF2C8]/70 bg-gradient-to-br from-[#E8D39A] via-[#D6B86F] to-[#B78D3D] px-8 py-3 text-sm font-black uppercase tracking-wider text-[#07132E] shadow-[0_8px_28px_rgba(196,158,76,0.32)] transition-transform hover:scale-105 hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/70 sm:mt-7"
                       whileTap={{ scale: 0.96 }}
                     >
                       Start the story <Waves className="h-5 w-5" aria-hidden="true" />
