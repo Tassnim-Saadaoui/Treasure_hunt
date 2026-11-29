@@ -148,7 +148,8 @@ export default function App() {
       }
     }
     setIsAdventureIntroOpen(false);
-  }, [player]);
+    navigate('/map', { silent: true });
+  }, [navigate, player]);
 
   useEffect(() => {
     if (authStatus !== 'authenticated') return;
