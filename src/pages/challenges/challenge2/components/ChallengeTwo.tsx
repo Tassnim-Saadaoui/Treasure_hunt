@@ -12,6 +12,7 @@ import { HintModal } from './HintModal';
 import { SituationCard } from './SituationCard';
 import { ValidationResult } from './ValidationResult';
 import { useAnswerCooldown } from '../../hooks/useAnswerCooldown';
+import { ChallengeSuccessOverlay } from '../../components/ChallengeSuccessOverlay';
 
 type AnswerStatus = 'correct' | 'incorrect' | null;
 
@@ -26,6 +27,7 @@ export function ChallengeTwo({
   const [selectedAnswer, setSelectedAnswer] = useState<DiagnosticAnswer | null>(null);
   const [answerStatus, setAnswerStatus] = useState<AnswerStatus>(isAlreadySolved ? 'correct' : null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccessOpen, setIsSuccessOpen] = useState(false);
   const [isHintOpen, setIsHintOpen] = useState(false);
   const [hintsSeen, setHintsSeen] = useState(0);
   const [answerError, setAnswerError] = useState<string | null>(null);
@@ -46,6 +48,7 @@ export function ChallengeTwo({
     setIsSubmitting(false);
 
     if (isCorrect) {
+      setIsSuccessOpen(true);
       soundEngine.play('correct');
       onComplete(2);
     } else {
@@ -57,6 +60,7 @@ export function ChallengeTwo({
   const solved = isAlreadySolved || answerStatus === 'correct';
 
   return (
+    <>
     <section className="relative mx-auto flex min-h-[calc(100svh-1rem)] w-full max-w-[760px] flex-col overflow-hidden rounded-[2rem] border border-[#0758b5] bg-[radial-gradient(ellipse_at_50%_8%,#09265a_0%,#041433_48%,#03102c_100%)] px-3 pb-4 shadow-[0_0_36px_rgba(0,85,210,0.25)] sm:px-5 sm:pb-5">
       <div className="pointer-events-none absolute -left-24 -top-24 h-52 w-72 -rotate-12 rounded-[50%] bg-gradient-to-br from-[#ed1238]/40 to-transparent blur-3xl" />
       <div className="pointer-events-none absolute -bottom-28 -right-20 h-52 w-72 rotate-[-15deg] rounded-[50%] bg-gradient-to-tl from-[#ed1238]/35 to-transparent blur-3xl" />
@@ -98,10 +102,9 @@ export function ChallengeTwo({
               {answerError}
             </p>
           )}
-          <ValidationResult
-            status={answerStatus}
-            onContinue={() => onVoyageToMap(2)}
-          />
+          {answerStatus !== 'correct' && (
+            <ValidationResult status={answerStatus} onContinue={() => onVoyageToMap(2)} />
+          )}
           {isLocked && (
             <p className="mb-2 text-center text-xs font-semibold text-amber-700" role="status">
               Incorrect answer. Try again in {remainingSeconds} second{remainingSeconds === 1 ? '' : 's'}.
@@ -128,7 +131,6 @@ export function ChallengeTwo({
               This challenge is still locked.
             </p>
           )}
-          <div className="mx-auto mt-3 h-1.5 w-1/2 max-w-36 rounded-full bg-[#2f4f91]" aria-hidden="true" />
           {solved && answerStatus !== 'correct' && (
             <motion.button
               type="button"
@@ -146,5 +148,13 @@ export function ChallengeTwo({
         </section>
       </div>
     </section>
+    <ChallengeSuccessOverlay
+      isOpen={isSuccessOpen}
+      title="Diagnosis confirmed!"
+      message="Rain made the package too heavy for the drone to fly. Find the code on its label in the next challenge to release it."
+      clue="PACKAGE LABEL"
+      onContinue={() => onVoyageToMap(2)}
+    />
+    </>
   );
 }

@@ -41,13 +41,13 @@ export function ChallengeThree({
     setIsSubmitting(false);
 
     if (isCorrect) {
+      setIsSuccessOpen(true);
       soundEngine.play('correct');
       onComplete(3);
     } else {
       soundEngine.play('error');
       startCooldown();
     }
-    if (isCorrect) setIsSuccessOpen(true);
   };
 
   return (
