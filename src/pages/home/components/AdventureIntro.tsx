@@ -87,7 +87,7 @@ export function AdventureIntro({ isOpen, playerName, onStart }: AdventureIntroPr
           aria-modal="true"
           aria-labelledby="adventure-intro-title"
           ref={dialogRef}
-          className="fixed inset-0 z-[120] overflow-y-auto bg-[#030817] p-0 text-slate-100"
+          className="fixed inset-0 z-[120] h-[100dvh] min-h-[100dvh] overflow-y-auto bg-[#030817] p-0 text-slate-100 overscroll-contain"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -97,11 +97,11 @@ export function AdventureIntro({ isOpen, playerName, onStart }: AdventureIntroPr
             src="/issatso_tel.png"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-0 h-full w-full object-cover object-center"
+            className="pointer-events-none fixed inset-0 z-0 h-[100dvh] w-full object-cover object-center"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-0 bg-[linear-gradient(180deg,rgba(3,8,23,0.2)_0%,rgba(3,8,23,0.18)_34%,rgba(3,8,23,0.68)_58%,#030817_100%),radial-gradient(ellipse_at_50%_18%,rgba(0,184,255,0.16),transparent_55%)]"
+            className="pointer-events-none fixed inset-0 z-0 h-[100dvh] bg-[linear-gradient(180deg,rgba(3,8,23,0.2)_0%,rgba(3,8,23,0.18)_34%,rgba(3,8,23,0.68)_58%,#030817_100%),radial-gradient(ellipse_at_50%_18%,rgba(0,184,255,0.16),transparent_55%)]"
           />
 
           <motion.video
@@ -139,7 +139,7 @@ export function AdventureIntro({ isOpen, playerName, onStart }: AdventureIntroPr
             {!isVideoPlaying && (
               <motion.div
                 key="opening"
-                className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-5xl items-end justify-center px-5 pb-[max(3rem,env(safe-area-inset-bottom))] pt-24 sm:px-10 sm:pb-14 sm:pt-28"
+                className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-5xl items-end justify-center px-5 pb-[max(3rem,env(safe-area-inset-bottom))] pt-24 sm:px-10 sm:pb-14 sm:pt-28"
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -18 }}
