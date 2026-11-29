@@ -133,34 +133,47 @@ export function AdventureIntro({ isOpen, playerName, onStart }: AdventureIntroPr
             {!isVideoPlaying && (
               <motion.div
                 key="opening"
-                className="relative mx-auto flex min-h-[calc(100svh-2.5rem)] w-full max-w-3xl flex-col items-center justify-center"
+                className="relative mx-auto flex min-h-[calc(100svh-2.5rem)] w-full max-w-3xl items-center justify-center py-12 sm:py-16"
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -18 }}
                 transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
               >
-                <motion.p
-                  className="text-xs font-black uppercase tracking-[0.24em] text-[#F5C542]"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
+                <motion.section
+                  aria-labelledby="adventure-intro-title"
+                  className="w-full overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#081735]/95 shadow-[0_30px_100px_rgba(0,0,0,0.55)] ring-1 ring-[#F5C542]/10"
+                  initial={{ opacity: 0, y: 18, scale: 0.985 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ delay: 0.12, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  ISSATSo · Sousse
-                </motion.p>
-                <h1
-                  id="adventure-intro-title"
-                  className="mt-1 text-center font-display text-3xl font-black uppercase tracking-wide text-white sm:text-5xl"
-                >
-                  The Treasure Hunt
-                </h1>
-                <motion.div
-                  className="flex w-full flex-col items-center text-center"
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2, duration: 0.65 }}
-                >
-                  <p className="mt-6 max-w-xl text-sm leading-relaxed text-slate-200 sm:text-lg">
-                    {`Welcome, ${playerName}! The pirate Barbe-Rouill\u00e9e hid a treasure on the ISSATSo campus. G\u00e9rard, a thieving parrot who roams the grounds, stole the map to strengthen his nest and tore it apart. Follow his trail and rebuild the map to find the treasure.`}
-                  </p>
+                  <div className="relative isolate flex min-h-52 items-end overflow-hidden sm:min-h-72">
+                    <img
+                      src="/issatso-island.jpeg"
+                      alt=""
+                      aria-hidden="true"
+                      className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 -z-10 bg-gradient-to-t from-[#081735] via-[#081735]/25 to-[#081735]/10"
+                    />
+                    <div className="px-6 pb-5 sm:px-9 sm:pb-7">
+                      <p className="mb-2 inline-flex rounded-full border border-[#F5C542]/35 bg-[#07132E]/70 px-3 py-1 text-[0.65rem] font-black uppercase tracking-[0.22em] text-[#F5C542] backdrop-blur-sm sm:text-xs">
+                        ISSATSo · Sousse
+                      </p>
+                      <h1
+                        id="adventure-intro-title"
+                        className="font-display text-3xl font-black uppercase leading-none tracking-wide text-white drop-shadow-lg sm:text-5xl"
+                      >
+                        The Treasure Hunt
+                      </h1>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-center px-6 pb-7 pt-5 text-center sm:px-10 sm:pb-9 sm:pt-6">
+                    <p className="max-w-xl text-sm leading-relaxed text-slate-200 sm:text-base">
+                      {`Welcome, ${playerName}. Gérard the parrot scattered Barbe-Rouillée’s treasure map across campus. Follow the clues, collect its pieces, and find the treasure.`}
+                    </p>
                   {videoError && (
                     <p role="alert" className="mt-4 text-sm text-amber-200">
                       The intro video could not be played. You can skip it and begin the hunt.
@@ -170,12 +183,13 @@ export function AdventureIntro({ isOpen, playerName, onStart }: AdventureIntroPr
                     ref={actionButtonRef}
                     type="button"
                     onClick={startStory}
-                    className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#F5C542] to-[#FDE68A] px-8 py-3 text-sm font-black uppercase tracking-wider text-[#07132E] shadow-[0_8px_30px_rgba(245,197,66,0.3)] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/70"
+                    className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#F5C542] to-[#FDE68A] px-8 py-3 text-sm font-black uppercase tracking-wider text-[#07132E] shadow-[0_8px_30px_rgba(245,197,66,0.3)] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/70 sm:mt-6"
                     whileTap={{ scale: 0.96 }}
                   >
                     Start the story <Waves className="h-5 w-5" aria-hidden="true" />
                   </motion.button>
-                </motion.div>
+                  </div>
+                </motion.section>
               </motion.div>
             )}
           </AnimatePresence>
