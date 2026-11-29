@@ -19,28 +19,30 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import piece1  from '../puzzle/1.png';
-import piece2  from '../puzzle/2.png';
-import piece3  from '../puzzle/3.png';
-import piece4  from '../puzzle/4.png';
-import piece5  from '../puzzle/5.png';
-import piece6  from '../puzzle/6.png';
-import piece7  from '../puzzle/7.png';
-import piece8  from '../puzzle/8.png';
-import piece9  from '../puzzle/9.png';
-import piece10 from '../puzzle/10.png';
-import piece11 from '../puzzle/11.png';
-import piece12 from '../puzzle/12.png';
+import piece1  from '../puzzle1/1.png';
+import piece2  from '../puzzle1/2.png';
+import piece3  from '../puzzle1/3.png';
+import piece4  from '../puzzle1/4.png';
+import piece5  from '../puzzle1/5.png';
+import piece6  from '../puzzle1/6.png';
+import piece7  from '../puzzle1/7.png';
+import piece8  from '../puzzle1/8.png';
+import piece9  from '../puzzle1/9.png';
+import piece10 from '../puzzle1/10.png';
+import piece11 from '../puzzle1/11.png';
+import piece12 from '../puzzle1/12.png';
 
 const IMGS = [piece1,piece2,piece3,piece4,piece5,piece6,piece7,piece8,piece9,piece10,piece11,piece12];
 
 // Géométrie du puzzle (mirror de TreasureMapPuzzle.tsx)
 const COLS   = 3;
 const ROWS   = 4;
-const CORE_W = 341; // px natifs par cellule
-const CORE_H = 255;
-const TOTAL_W = CORE_W * COLS; // 1023
-const TOTAL_H = CORE_H * ROWS; // 1020
+const CORE_W = 299;
+const CORE_H = 300;
+const IMG_W = 485;
+const IMG_H = 486;
+const TOTAL_W = CORE_W * COLS; // 897
+const TOTAL_H = CORE_H * ROWS; // 1200
 
 // Positions de départ éparpillées (vw/vh relatifs au centre de l'écran)
 const SCATTER: { sx: string; sy: string; rot: number }[] = [
@@ -144,8 +146,8 @@ export function PieceScatterTransition({ puzzleContainerRef, onDone }: PieceScat
         list.push({
           cx:     cellScreenX - vCx,
           cy:     cellScreenY - vCy,
-          pieceW: (584 / TOTAL_W) * innerW,  // largeur d'une pièce dans la grille
-          pieceH: (498 / TOTAL_H) * innerH,
+          pieceW: (IMG_W / TOTAL_W) * innerW,
+          pieceH: (IMG_H / TOTAL_H) * innerH,
         });
       }
       setTargets(list);
@@ -268,10 +270,10 @@ export function PieceScatterTransition({ puzzleContainerRef, onDone }: PieceScat
         }}
       >
         <p className="text-center font-display text-lg font-bold text-[#F5C542] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] sm:text-2xl">
-          Les morceaux s'éparpillent…
+          The pieces are scattering…
         </p>
         <p className="text-center text-sm font-semibold text-slate-300 drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)] sm:text-base">
-          À toi de reconstituer la carte, moussaillon !
+          Rebuild the ISSATSo campus map to reveal the X!
         </p>
       </motion.div>
     </motion.div>

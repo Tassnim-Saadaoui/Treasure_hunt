@@ -5,8 +5,8 @@ import { sensorMetrics } from './droneDiagnosticData';
 export function SensorsPanel() {
   return (
     <DiagnosticPanel
-      title="Capteurs"
-      description="Navigation et stabilisation"
+      title="Sensors"
+      description="Navigation and stabilization"
       icon={<RadioTower className="h-5 w-5" />}
       metrics={sensorMetrics}
     />

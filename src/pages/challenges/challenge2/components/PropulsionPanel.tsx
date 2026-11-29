@@ -6,7 +6,7 @@ export function PropulsionPanel() {
   return (
     <DiagnosticPanel
       title="Propulsion"
-      description="Moteurs et hélices"
+      description="Motors and propellers"
       icon={<Gauge className="h-5 w-5" />}
       metrics={propulsionMetrics}
     />

@@ -45,20 +45,20 @@ export function HintModal({ isOpen, hint, onClose }: HintModalProps) {
           <div className="flex items-center justify-between">
             <h2 id="hint-title" className="flex items-center gap-2 text-lg font-bold text-white">
               <Lightbulb className="h-7 w-7 text-amber-400" aria-hidden="true" />
-              Indice
+              Hint
             </h2>
             <button
               type="button"
               onClick={onClose}
               className="rounded-full p-2 text-blue-400 transition-colors hover:bg-white/10 hover:text-white"
-              aria-label="Fermer l’indice"
+              aria-label="Close hint"
             >
               <X className="h-6 w-6" />
             </button>
           </div>
           <p className="mt-3 text-center text-sm leading-relaxed text-slate-100 sm:text-base">
-            {hint.split(/(énergie|3 mètres)/g).map((part, index) =>
-              part === 'énergie' || part === '3 mètres' ? (
+            {hint.split(/(power outlet|3 meters)/g).map((part, index) =>
+              part === 'power outlet' || part === '3 meters' ? (
                 <strong key={index} className="text-cyan-300">{part}</strong>
               ) : (
                 part

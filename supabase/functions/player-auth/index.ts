@@ -8,9 +8,19 @@ interface PlayerRow {
   nickname: string;
   avatar: string;
   score: number;
+  game_started_at: string;
+  game_finished_at: string | null;
+  elapsed_seconds: number | null;
+  timed_out_challenges: number[];
+  zero_score_challenges: number[];
   current_challenge: number;
   completed_challenges: number;
   created_at: string;
+}
+
+interface ChallengeScoreRow {
+  id: number;
+  score: number;
 }
 
 interface PlayerProgress {
@@ -22,6 +32,8 @@ interface PlayerProgress {
     avatar: string;
   };
   completedIds: number[];
+  timedOutIds: number[];
+  zeroScoreIds: number[];
   hintsUsedByChallenge: Record<number, number>;
   startedAt: number | null;
   completedAt: number | null;
@@ -86,8 +98,14 @@ function isValidAvatar(value: unknown): value is string {
 }
 
 function toProgress(player: PlayerRow): PlayerProgress {
+  const gameStartedAt = Date.parse(player.game_started_at);
   const joinedAt = Date.parse(player.created_at);
-  const startedAt = Number.isFinite(joinedAt) ? joinedAt : Date.now();
+  const startedAt = Number.isFinite(gameStartedAt)
+    ? gameStartedAt
+    : Number.isFinite(joinedAt)
+      ? joinedAt
+      : Date.now();
+  const gameFinishedAt = player.game_finished_at ? Date.parse(player.game_finished_at) : NaN;
   const storedCompletedCount = Number.isFinite(player.completed_challenges)
     ? Math.floor(player.completed_challenges)
     : 0;
@@ -105,9 +123,11 @@ function toProgress(player: PlayerRow): PlayerProgress {
       avatar: player.avatar,
     },
     completedIds: Array.from({ length: restoredCount }, (_, index) => index + 1),
+    timedOutIds: normalizeTimedOutIds(player.timed_out_challenges) ?? [],
+    zeroScoreIds: normalizeTimedOutIds(player.zero_score_challenges) ?? [],
     hintsUsedByChallenge: {},
     startedAt,
-    completedAt: null,
+    completedAt: Number.isFinite(gameFinishedAt) ? gameFinishedAt : null,
     soundEnabled: true,
   };
 }
@@ -120,12 +140,26 @@ async function findPlayer(nickname: string): Promise<PlayerRow | null> {
   const exactNicknamePattern = nickname.replace(/\\/g, '\\\\').replace(/_/g, '\\_');
   const rows = (await databaseRequest(
     databaseQuery('players', {
-      select: 'id,nickname,avatar,score,current_challenge,completed_challenges,created_at',
+      select: 'id,nickname,avatar,score,game_started_at,game_finished_at,elapsed_seconds,timed_out_challenges,zero_score_challenges,current_challenge,completed_challenges,created_at',
       nickname: `ilike.${exactNicknamePattern}`,
       limit: '1',
     })
   )) as PlayerRow[];
   return rows[0] ?? null;
+}
+
+async function scoreForChallenges(challengeIds: number[]): Promise<number> {
+  if (challengeIds.length === 0) return 0;
+  const rows = (await databaseRequest(
+    databaseQuery('challenge', {
+      select: 'id,score',
+      id: `in.(${challengeIds.join(',')})`,
+    })
+  )) as ChallengeScoreRow[];
+  if (rows.length !== challengeIds.length) {
+    throw new Error('One or more challenge score records are missing.');
+  }
+  return rows.reduce((total, challenge) => total + challenge.score, 0);
 }
 
 function playerResponse(player: PlayerRow): Response {
@@ -175,6 +209,18 @@ function normalizeCompletedIds(value: unknown): number[] | null {
   return completedIds as number[];
 }
 
+function normalizeTimedOutIds(value: unknown): number[] | null {
+  if (!Array.isArray(value) || value.length > 6) return null;
+  const timedOutIds = value as unknown[];
+  if (
+    timedOutIds.some((id) => !Number.isInteger(id) || Number(id) < 1 || Number(id) > 6) ||
+    new Set(timedOutIds).size !== timedOutIds.length
+  ) {
+    return null;
+  }
+  return timedOutIds as number[];
+}
+
 async function saveProgress(body: Record<string, unknown>): Promise<Response> {
   const nickname = normalizeNickname(body.nickname);
   if (!nickname) {
@@ -188,11 +234,28 @@ async function saveProgress(body: Record<string, unknown>): Promise<Response> {
 
   const progress = body.progress as Partial<PlayerProgress> | null;
   const completedIds = normalizeCompletedIds(progress?.completedIds);
-  if (!completedIds) {
+  const timedOutIds = normalizeTimedOutIds(progress?.timedOutIds ?? []);
+  const zeroScoreIds = normalizeTimedOutIds(progress?.zeroScoreIds ?? []);
+  if (
+    !completedIds ||
+    !timedOutIds ||
+    !zeroScoreIds ||
+    zeroScoreIds.some((id) => !completedIds.includes(id))
+  ) {
     return jsonResponse({ error: 'The supplied challenge progression is invalid.' }, 400);
   }
 
   const completedCount = completedIds.length;
+  const score = await scoreForChallenges(
+    completedIds.filter((id) => !timedOutIds.includes(id) && !zeroScoreIds.includes(id))
+  );
+  const finishedAt = completedCount === 6 && !player.game_finished_at
+    ? new Date().toISOString()
+    : player.game_finished_at;
+  const startedAt = Date.parse(player.game_started_at);
+  const elapsedSeconds = finishedAt && Number.isFinite(startedAt)
+    ? Math.max(0, Math.floor((Date.parse(finishedAt) - startedAt) / 1000))
+    : player.elapsed_seconds;
   const updatedRows = (await databaseRequest(
     databaseQuery('players', { id: `eq.${player.id}` }),
     {
@@ -201,12 +264,40 @@ async function saveProgress(body: Record<string, unknown>): Promise<Response> {
       body: JSON.stringify({
         current_challenge: Math.min(6, completedCount + 1),
         completed_challenges: completedCount,
+        score,
+        timed_out_challenges: timedOutIds,
+        zero_score_challenges: zeroScoreIds,
+        game_finished_at: finishedAt,
+        elapsed_seconds: elapsedSeconds,
       }),
     }
   )) as PlayerRow[];
   const updatedPlayer = updatedRows[0];
   if (!updatedPlayer) throw new Error('The player progression could not be saved.');
   return playerResponse(updatedPlayer);
+}
+
+async function getLeaderboard(): Promise<Response> {
+  const players = await databaseRequest(
+    databaseQuery('players', {
+      select: 'id,nickname,score,elapsed_seconds,game_finished_at',
+      game_finished_at: 'not.is.null',
+      elapsed_seconds: 'not.is.null',
+      order: 'score.desc,elapsed_seconds.asc,game_finished_at.asc',
+      limit: '10',
+    })
+  );
+  return jsonResponse({ players });
+}
+
+async function getChallengeRules(): Promise<Response> {
+  const challenges = await databaseRequest(
+    databaseQuery('challenge', {
+      select: 'id,score,time',
+      order: 'id.asc',
+    })
+  );
+  return jsonResponse({ challenges });
 }
 
 async function submitChallenge1(body: Record<string, unknown>): Promise<Response> {
@@ -216,26 +307,9 @@ async function submitChallenge1(body: Record<string, unknown>): Promise<Response
   const player = await findPlayer(nickname);
   if (!player) return jsonResponse({ error: 'The username is not registered.' }, 404);
 
-  if (normalizeChallengeAnswer(body.answer) !== 'bonjour') {
-    return jsonResponse({ error: 'Mot-clé incorrect. Scannez le QR code ou réessayez.' }, 400);
-  }
-
-  const completedCount = Math.max(1, Math.min(6, player.completed_challenges));
-  const currentChallenge = Math.max(2, Math.min(6, player.current_challenge));
-  const updatedRows = (await databaseRequest(
-    databaseQuery('players', { id: `eq.${player.id}` }),
-    {
-      method: 'PATCH',
-      headers: { Prefer: 'return=representation' },
-      body: JSON.stringify({
-        current_challenge: currentChallenge,
-        completed_challenges: completedCount,
-      }),
-    }
-  )) as PlayerRow[];
-  const updatedPlayer = updatedRows[0];
-  if (!updatedPlayer) throw new Error('Challenge 1 progression could not be saved.');
-  return playerResponse(updatedPlayer);
+  return jsonResponse({
+    isCorrect: normalizeChallengeAnswer(body.answer) === 'bonjour',
+  });
 }
 
 Deno.serve(async (request) => {
@@ -257,6 +331,8 @@ Deno.serve(async (request) => {
     if (body.action === 'authenticate') return await authenticate(body);
     if (body.action === 'saveProgress') return await saveProgress(body);
     if (body.action === 'submitChallenge1') return await submitChallenge1(body);
+    if (body.action === 'leaderboard') return await getLeaderboard();
+    if (body.action === 'challengeRules') return await getChallengeRules();
     return jsonResponse({ error: 'Unknown player action.' }, 400);
   } catch (error) {
     if (error instanceof SupabaseRequestError && error.status === 409) {

@@ -89,12 +89,12 @@ export function Challenge6Page({
           </div>
 
           <h1 className="relative mt-3 text-center font-display text-3xl font-black italic leading-tight text-white sm:mt-4 sm:text-4xl">
-            La carte de<br /><span className="text-[#F22555]">Barbe-Rouillée</span>
+            <span className="text-[#F22555]">Barbe-Rouillée’s</span><br />ISSATSo Campus Map
           </h1>
 
           <div className="relative mt-3 flex justify-center">
             <span className="rounded-full border border-[#00B8FF]/50 bg-[#061735]/80 px-4 py-1.5 text-xs font-semibold tracking-wide text-white shadow-[0_0_20px_rgba(0,184,255,0.12)]">
-              <span className="mr-2 text-[#E11D48]">●</span>Trésor final · Challenge 6
+              <span className="mr-2 text-[#E11D48]">●</span>Final Treasure · Challenge 6
             </span>
           </div>
 
@@ -102,12 +102,11 @@ export function Challenge6Page({
             <div className="flex items-start gap-3">
               <Info className="mt-0.5 h-6 w-6 shrink-0 text-[#00B8FF]" strokeWidth={2.5} />
               <div>
-                <h2 className="font-display text-lg font-bold uppercase tracking-wide text-[#00B8FF]">La situation</h2>
+                <h2 className="font-display text-lg font-bold uppercase tracking-wide text-[#00B8FF]">The Situation</h2>
                 <p className="mt-2 text-sm leading-relaxed text-slate-100 sm:text-base">
-                  Barbe-Rouillée avait dessiné sa carte au trésor avec amour. Mais Gérard, une mouette voleuse,
-                  l'a emportée pour faire son nid : les douze morceaux se sont éparpillés sur la plage. Gérard
-                  jure qu'il n'y est pour rien… même s'il a encore un bout de papier dans le bec. Remets la
-                  carte en ordre pour trouver où creuser, moussaillon !
+                  Barbe-Rouillée hid a treasure on the ISSATSo campus in Sousse and marked it on
+                  his only map. Gérard the parrot stole the map to strengthen his nest and tore it
+                  into twelve pieces. Reassemble it, find the red X, and go to the hiding place!
                 </p>
               </div>
             </div>
@@ -117,7 +116,7 @@ export function Challenge6Page({
         {!isUnlocked ? (
           <div className="mx-auto flex max-w-xl items-center gap-3 rounded-2xl border border-[#00B8FF]/25 bg-[#0A1B42] p-5 text-slate-300" role="status">
             <LockKeyhole className="h-5 w-5 shrink-0 text-[#00B8FF]" />
-            <p>Cette carte est encore scellée. Termine les étapes précédentes pour l'ouvrir.</p>
+            <p>This map is still sealed. Complete the previous stages to unlock it.</p>
           </div>
         ) : (
           <>
@@ -142,7 +141,7 @@ export function Challenge6Page({
 
         <p className="flex items-center justify-center gap-2 text-center text-xs text-slate-500">
           <MapPinned className="h-3.5 w-3.5" />
-          La crique de Barbe-Rouillée
+          ISSATSo Campus · Sousse
         </p>
       </section>
     </>

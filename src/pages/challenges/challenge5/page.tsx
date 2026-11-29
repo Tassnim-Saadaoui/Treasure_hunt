@@ -3,6 +3,7 @@ import { Drum, Info, LockKeyhole, Music } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { ChallengePageProps } from '../types';
 import { DrumSequencePuzzle } from './components/DrumSequencePuzzle';
+import { useAnswerCooldown } from '../hooks/useAnswerCooldown';
 import {
   getAudioContext,
   unlockAudioContext,
@@ -24,6 +25,7 @@ export function Challenge5Page({
   const [hasSolved, setHasSolved] = useState(completedIds.includes(5));
   const [showOverlay, setShowOverlay] = useState(false);
   const [errorMsg, setErrorMsg]       = useState<string | null>(null);
+  const { isLocked, remainingSeconds, startCooldown } = useAnswerCooldown('drum-sequence');
   const redirectTimerRef              = useRef<number | null>(null);
 
   // Cleanup on unmount
@@ -55,6 +57,7 @@ export function Challenge5Page({
 
   const handleWrongAttempt = (msg: string) => {
     setErrorMsg(msg);
+    startCooldown();
   };
 
   return (
@@ -102,18 +105,18 @@ export function Challenge5Page({
               </div>
 
               <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">
-                Studio déverrouillé !
+                Signal decoded!
               </h2>
               <p className="mt-2 text-sm text-slate-400">
-                Le roulement est complet. La piste se relance.
+                The final beats reveal the first campus landmark. Go to the ISSATSo main entrance and find the QR code.
               </p>
 
               <div className="mt-6 rounded-2xl border border-[#F5C542]/30 bg-[#F5C542]/10 py-5">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#F5C542]">
-                  Code pour la suite
+                  QR code location
                 </p>
-                <p className="mt-1 font-mono text-4xl font-black tracking-[0.35em] text-white">
-                  SP
+                <p className="mt-1 break-words font-mono text-2xl font-black tracking-[0.08em] text-white sm:text-3xl">
+                  MAIN ENTRANCE
                 </p>
               </div>
 
@@ -137,7 +140,7 @@ export function Challenge5Page({
                 }}
                 className="mt-4 flex min-h-11 w-full items-center justify-center rounded-xl bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/15"
               >
-                Revenir à la carte
+                Return to the map
               </button>
             </motion.div>
           </motion.div>
@@ -166,12 +169,12 @@ export function Challenge5Page({
           </div>
 
           <h1 className="relative mt-3 text-center font-display text-3xl font-black italic leading-tight text-white sm:mt-4 sm:text-4xl">
-            Le Rythme en<br /><span className="text-[#F22555]">Studio</span>
+            <span className="text-[#F22555]">Barbe-Rouillée’s</span><br />Drum Signal
           </h1>
 
           <div className="relative mt-3 flex justify-center">
             <span className="rounded-full border border-[#00B8FF]/50 bg-[#061735]/80 px-4 py-1.5 text-xs font-semibold tracking-wide text-white shadow-[0_0_20px_rgba(0,184,255,0.12)]">
-              <span className="mr-2 text-[#E11D48]">●</span>Énigme musicale · Challenge 1
+              <span className="mr-2 text-[#E11D48]">●</span>              Music Signal · Challenge 1
             </span>
           </div>
 
@@ -179,15 +182,14 @@ export function Challenge5Page({
             <div className="flex items-start gap-3">
               <Info className="mt-0.5 h-6 w-6 shrink-0 text-[#00B8FF]" strokeWidth={2.5} />
               <div>
-                <h2 className="font-display text-lg font-bold uppercase tracking-wide text-[#00B8FF]">La situation</h2>
+                <h2 className="font-display text-lg font-bold uppercase tracking-wide text-[#00B8FF]">The Situation</h2>
                 <p className="mt-2 text-sm leading-relaxed text-slate-100 sm:text-base">
-                  Pour déverrouiller le studio d'enregistrement d'une IA musicale, tu dois terminer
-                  la partition de batterie d'un morceau dont la fin a été coupée. Chaque lettre
-                  correspond à un instrument précis :{' '}
-                  <span className="font-semibold text-[#F22555]">P = Pied (grosse caisse)</span>,{' '}
-                  <span className="font-semibold text-[#F5C542]">C = Caisse claire</span>,{' '}
-                  <span className="font-semibold text-[#00B8FF]">S = Symbole (cymbale)</span>.{' '}
-                  Le rythme monte en puissance — repère la logique et complète les deux dernières notes.
+                  Barbe-Rouillée left a coded drum signal to point the way to his first campus clue.
+                  Complete its final two beats. Each letter represents an instrument:{' '}
+                  <span className="font-semibold text-[#F22555]">P = Kick drum</span>,{' '}
+                  <span className="font-semibold text-[#F5C542]">C = Snare drum</span>,{' '}
+                  <span className="font-semibold text-[#00B8FF]">S = Cymbal</span>.{' '}
+                  The rhythm builds in intensity. Find the pattern and fill in the final two notes.
                 </p>
               </div>
             </div>
@@ -198,12 +200,14 @@ export function Challenge5Page({
         {!isUnlocked ? (
           <div className="flex items-center gap-3 rounded-2xl border border-[#00B8FF]/25 bg-[#0A1B42] p-5 text-slate-300" role="status">
             <LockKeyhole className="h-5 w-5 shrink-0 text-[#00B8FF]" />
-            <p>Ce studio est encore verrouillé. Termine les étapes précédentes pour y accéder.</p>
+            <p>This studio is still locked. Complete the previous stages to access it.</p>
           </div>
         ) : (
           <div className="rounded-[1.75rem] border border-[#00B8FF]/70 bg-[#0A2149] p-5 shadow-[0_18px_55px_rgba(0,0,0,0.28)] sm:p-6">
             <DrumSequencePuzzle
               isSolved={hasSolved}
+              isLocked={isLocked}
+              remainingSeconds={remainingSeconds}
               onSolve={handleSolve}
               onWrongAttempt={handleWrongAttempt}
             />

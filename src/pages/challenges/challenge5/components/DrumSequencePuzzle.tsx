@@ -11,6 +11,8 @@ import {
 
 interface DrumSequencePuzzleProps {
   isSolved: boolean;
+  isLocked: boolean;
+  remainingSeconds: number;
   onSolve: () => void;
   onWrongAttempt: (msg: string) => void;
 }
@@ -94,7 +96,13 @@ function playPreviewHit(hit: Hit) {
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
-export function DrumSequencePuzzle({ isSolved, onSolve, onWrongAttempt }: DrumSequencePuzzleProps) {
+export function DrumSequencePuzzle({
+  isSolved,
+  isLocked,
+  remainingSeconds,
+  onSolve,
+  onWrongAttempt,
+}: DrumSequencePuzzleProps) {
   // Puzzle state
   const [slots, setSlots] = useState<(Hit | null)[]>(
     isSolved ? [ANSWER[0], ANSWER[1]] : [null, null]
@@ -115,6 +123,15 @@ export function DrumSequencePuzzle({ isSolved, onSolve, onWrongAttempt }: DrumSe
       cancelPlaybackRef.current?.();
     };
   }, []);
+
+  useEffect(() => {
+    if (!isSolved) return;
+    cancelPlaybackRef.current?.();
+    cancelPlaybackRef.current = null;
+    setIsPlaying(false);
+    setPlayingIndex(null);
+    setSubmitted(true);
+  }, [isSolved]);
 
   // ── Playback ────────────────────────────────────────────────────────────
 
@@ -159,7 +176,7 @@ export function DrumSequencePuzzle({ isSolved, onSolve, onWrongAttempt }: DrumSe
   // ── Puzzle interaction ──────────────────────────────────────────────────
 
   const handlePick = (slotIndex: number, hit: Hit) => {
-    if (submitted) return;
+    if (submitted || isLocked) return;
     playPreviewHit(hit);
     setSlots((prev) => {
       const next = [...prev];
@@ -170,10 +187,10 @@ export function DrumSequencePuzzle({ isSolved, onSolve, onWrongAttempt }: DrumSe
   };
 
   const handleSubmit = () => {
-    if (submitted) return;
+    if (submitted || isLocked) return;
     if (slots[0] === null || slots[1] === null) {
       soundEngine.play('error');
-      onWrongAttempt('Complète les deux cases avant de valider.');
+      onWrongAttempt('Fill in both slots before submitting.');
       return;
     }
     if (slots[0] === ANSWER[0] && slots[1] === ANSWER[1]) {
@@ -185,13 +202,13 @@ export function DrumSequencePuzzle({ isSolved, onSolve, onWrongAttempt }: DrumSe
       soundEngine.play('error');
       setWrongSlot(slots[0] !== ANSWER[0] ? 0 : 1);
       onWrongAttempt(
-        'Ce roulement ne sonne pas juste… Écoute attentivement le schéma et repère la logique qui monte en puissance.'
+        'That rhythm does not sound right. Listen carefully to the pattern and identify how it builds.'
       );
     }
   };
 
   const handleReset = () => {
-    if (submitted) return;
+    if (submitted || isLocked) return;
     soundEngine.play('click');
     setSlots([null, null]);
     setWrongSlot(null);
@@ -254,14 +271,14 @@ export function DrumSequencePuzzle({ isSolved, onSolve, onWrongAttempt }: DrumSe
           ) : (
             <>
               <Play className="h-4 w-4 fill-white" />
-              Écouter le morceau
+              Play the track
             </>
           )}
         </button>
 
         {!isPlaying && (
           <p className="text-xs text-slate-400">
-            Écoute le rythme, puis complète les deux dernières notes.
+            Listen to the rhythm, then fill in the final two notes.
           </p>
         )}
       </div>
@@ -333,7 +350,7 @@ export function DrumSequencePuzzle({ isSolved, onSolve, onWrongAttempt }: DrumSe
           {[0, 1].map((slotIdx) => (
             <div key={slotIdx} className="rounded-2xl border border-white/10 bg-[#081C4A] p-4">
               <p className="mb-3 text-xs font-semibold text-slate-400">
-                Case {slotIdx + 1}
+                Slot {slotIdx + 1}
                 {wrongSlot === slotIdx && (
                   <span className="ml-2 font-bold text-[#E11D3F]">✗ incorrect</span>
                 )}
@@ -345,11 +362,14 @@ export function DrumSequencePuzzle({ isSolved, onSolve, onWrongAttempt }: DrumSe
                     <button
                       key={h.id}
                       type="button"
+                      disabled={isLocked}
                       onClick={() => handlePick(slotIdx, h.id)}
                       className={`flex flex-1 items-center justify-center rounded-xl border py-3 text-sm font-black transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C542] ${
                         active
                           ? `${h.activeColor} scale-[1.04] text-white`
                           : `${h.color} text-slate-300 hover:border-white/40`
+                      } disabled:cursor-not-allowed disabled:opacity-50 ${
+                        isLocked ? 'cursor-not-allowed opacity-50' : ''
                       }`}
                     >
                       {h.id}
@@ -370,20 +390,26 @@ export function DrumSequencePuzzle({ isSolved, onSolve, onWrongAttempt }: DrumSe
           <button
             type="button"
             onClick={handleSubmit}
-            disabled={slots[0] === null || slots[1] === null}
+            disabled={isLocked || slots[0] === null || slots[1] === null}
             className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#C8102E] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#E11D3F] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Valider le roulement
+            Submit the drum pattern
           </button>
           <button
             type="button"
             onClick={handleReset}
-            aria-label="Effacer les cases"
-            className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#0B1E48] px-4 text-xs font-semibold text-slate-300 hover:border-white/35 hover:text-white"
+            disabled={isLocked}
+            aria-label="Clear the slots"
+            className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#0B1E48] px-4 text-xs font-semibold text-slate-300 hover:border-white/35 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
             <RotateCcw className="h-4 w-4" />
           </button>
         </div>
+      )}
+      {isLocked && (
+        <p className="text-center text-xs font-semibold text-amber-300" role="status">
+          Try again in {remainingSeconds} second{remainingSeconds === 1 ? '' : 's'}.
+        </p>
       )}
     </div>
   );

@@ -15,7 +15,7 @@ const SERVERS = [
     endX: -74,
   },
   {
-    name: 'BÊTA',
+    name: 'BETA',
     avatar: '/chatbots/beta.svg',
     accent: '#FF3657',
     startX: 0,
@@ -44,7 +44,7 @@ export function ChatbotParadoxTransition({ isActive }: ChatbotParadoxTransitionP
           transition={{ duration: 0.2 }}
           role="status"
           aria-live="polite"
-          aria-label="Les trois serveurs s’affrontent pour révéler la vérité"
+          aria-label="The three servers face off to reveal the truth"
         >
           <div className="pointer-events-none absolute -left-20 top-0 h-64 w-64 rounded-full bg-cyan-500/15 blur-3xl" />
           <div className="pointer-events-none absolute -right-20 top-10 h-64 w-64 rounded-full bg-violet-500/15 blur-3xl" />
@@ -134,10 +134,10 @@ export function ChatbotParadoxTransition({ isActive }: ChatbotParadoxTransitionP
           >
             <Sparkles className="mb-2 h-6 w-6 text-cyan-200" aria-hidden="true" />
             <p className="text-sm font-extrabold tracking-wide text-white sm:text-base">
-              Les serveurs s’affrontent…
+              The servers are facing off…
             </p>
             <p className="mt-1 text-xs text-slate-300">
-              Qui dit la vérité ? À vous de le découvrir.
+              Who is telling the truth? You decide.
             </p>
           </motion.div>
         </motion.div>

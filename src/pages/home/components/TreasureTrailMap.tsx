@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { Check, Lock, Ship, Sparkles } from 'lucide-react';
 import { CHALLENGES, CHALLENGE_CONTENT_ID_BY_STAGE } from '../../../data/challenges';
 import { soundEngine } from '../../../lib/audio/soundEngine';
@@ -81,15 +82,31 @@ export function TreasureTrailMap({
   onPrimaryCta,
 }: TreasureTrailMapProps) {
   const [travelPos, setTravelPos] = useState<Point | null>(null);
+  const [hasArrivedAtTreasure, setHasArrivedAtTreasure] = useState(false);
+  const [showVictoryAnimation, setShowVictoryAnimation] = useState(false);
+  const [isVictoryChestOpen, setIsVictoryChestOpen] = useState(false);
+
+  useEffect(() => {
+    if (!showVictoryAnimation) return;
+    setIsVictoryChestOpen(false);
+    const timerId = window.setTimeout(() => setIsVictoryChestOpen(true), 450);
+    return () => window.clearTimeout(timerId);
+  }, [showVictoryAnimation]);
 
   useEffect(() => {
     if (!voyageTransition) {
       setTravelPos(null);
+      if (isAllCompleted) setHasArrivedAtTreasure(true);
       return;
     }
+    if (voyageTransition.toId === 'treasure') setHasArrivedAtTreasure(false);
     const seg = TRAIL_SEGMENTS.find((s) => s.id === voyageTransition.fromId);
     if (!seg) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (voyageTransition.toId === 'treasure') {
+        setHasArrivedAtTreasure(true);
+        setShowVictoryAnimation(true);
+      }
       onVoyageArrival();
       return;
     }
@@ -107,6 +124,10 @@ export function TreasureTrailMap({
         fid = requestAnimationFrame(tick);
       } else {
         setTravelPos(null);
+        if (voyageTransition.toId === 'treasure') {
+          setHasArrivedAtTreasure(true);
+          setShowVictoryAnimation(true);
+        }
         soundEngine.play(voyageTransition.toId === 'treasure' ? 'treasureFanfare' : 'stepUnlock');
         onVoyageArrival();
       }
@@ -114,12 +135,12 @@ export function TreasureTrailMap({
 
     fid = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(fid);
-  }, [onVoyageArrival, voyageTransition]);
+  }, [isAllCompleted, onVoyageArrival, voyageTransition]);
 
   return (
     <section
       aria-label="NATEG Treasure Hunt"
-      className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#06132E] shadow-2xl"
+      className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#06132E] shadow-2xl"
     >
       {/* Halo rouge courbé en haut à droite */}
       <div
@@ -164,26 +185,24 @@ export function TreasureTrailMap({
       </svg>
 
       {/* ── Hero ── */}
-      <div className="relative z-10 px-5 pb-2 pt-7 text-center sm:px-6 sm:pb-4 sm:pt-10">
-        <p className="font-display text-sm font-black tracking-[0.3em] text-[#F5C542] sm:text-base">
+      <div className="relative z-10 px-4 pb-1 pt-4 text-center sm:px-6 sm:pb-2 sm:pt-5">
+        <p className="font-display text-3xl font-bold tracking-[0.08em] text-[#F5C542] sm:text-4xl">
           NATEG
         </p>
-        <h1 className="font-display text-3xl font-extrabold leading-none tracking-wide text-[#F5C542] sm:text-5xl">
-          TREASURE
-          <br />
-          HUNT
+        <h1 className="whitespace-nowrap font-display text-2xl font-extrabold leading-none tracking-[0.02em] text-[#F5C542] sm:text-3xl">
+          TREASURE HUNT
         </h1>
-        <p className="mt-2.5 text-xs font-bold tracking-widest text-white sm:mt-3 sm:text-sm">
+        <p className="mt-1.5 text-sm font-extrabold tracking-wide text-white sm:mt-2 sm:text-base">
           THE GREAT CHALLENGE STARTS HERE!
         </p>
-        <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-slate-300 sm:text-sm">
+        <p className="mx-auto mt-0.5 max-w-md text-sm leading-snug text-slate-300 sm:text-base">
           Find the clues, solve the puzzles, and reach the final treasure!
         </p>
       </div>
 
       {/* ── Zone du parcours ── */}
-      <div className="relative z-10 px-2 pb-4 sm:px-4">
-        <div className="relative mx-auto h-[630px] w-full max-w-[380px] sm:h-[660px] sm:max-w-[400px]">
+      <div className="relative z-10 px-1 pb-2 sm:px-4">
+        <div className="relative mx-auto h-[clamp(390px,52svh,500px)] w-full max-w-[380px] sm:h-[clamp(410px,54svh,520px)] sm:max-w-[400px]">
           {/* Tracé SVG pointillé doré + segments validés en vert */}
           <svg
             aria-hidden="true"
@@ -294,7 +313,7 @@ export function TreasureTrailMap({
                 >
                   <ChallengeIcon
                     id={contentId}
-                    className={`h-9 w-9 drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)] sm:h-11 sm:w-11 ${
+                    className={`h-8 w-8 drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)] sm:h-9 sm:w-9 ${
                       isCompleted
                         ? 'text-emerald-300'
                         : isNext
@@ -305,11 +324,11 @@ export function TreasureTrailMap({
                     }`}
                   />
 
-                  <span className="mt-1 text-[10px] font-semibold leading-tight text-white sm:text-xs">
+                  <span className="mt-0.5 text-[9px] font-semibold leading-tight text-white sm:text-[10px]">
                     Challenge {challenge.id}
                   </span>
                   <span
-                    className={`text-[10px] font-bold leading-tight sm:text-xs ${
+                    className={`text-[9px] font-bold leading-tight sm:text-[10px] ${
                       isCompleted ? 'text-emerald-300' : 'text-[#F5C542]'
                     }`}
                   >
@@ -330,7 +349,7 @@ export function TreasureTrailMap({
                   onClick={handlePick}
                   style={{ left: `${pos.x}%` }}
                   aria-label={`Ouvrir Challenge ${challenge.id}`}
-                  className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full border-2 text-xs font-bold tabular-nums transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C542] sm:h-11 sm:w-11 sm:text-sm ${
+                  className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full border-2 text-[10px] font-bold tabular-nums transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C542] sm:h-9 sm:w-9 sm:text-xs ${
                     isCompleted
                       ? 'border-emerald-400 bg-emerald-600 text-white shadow-[0_0_16px_rgba(74,222,128,0.55)] cursor-pointer'
                       : isNext
@@ -351,12 +370,92 @@ export function TreasureTrailMap({
             className="absolute"
             style={{ left: '20%', top: `${(161 / SVG_HEIGHT) * 100}%`, transform: 'translate(-50%, -50%)' }}
           >
-            <TreasureChestIllustration className="h-20 w-24 drop-shadow-[0_10px_22px_rgba(0,0,0,0.7)] sm:h-28 sm:w-32" />
+            <motion.div
+              animate={hasArrivedAtTreasure ? { y: [0, -8, 0], scale: [1, 1.12, 1] } : { y: 0, scale: 1 }}
+              transition={hasArrivedAtTreasure ? { duration: 0.8, ease: 'easeOut' } : { duration: 0.2 }}
+              className={hasArrivedAtTreasure ? 'drop-shadow-[0_0_22px_rgba(245,197,66,0.9)]' : ''}
+            >
+              <TreasureChestIllustration
+                isOpen={hasArrivedAtTreasure}
+                className="h-14 w-16 drop-shadow-[0_10px_22px_rgba(0,0,0,0.7)] sm:h-16 sm:w-20"
+              />
+            </motion.div>
           </div>
         </div>
 
+        {typeof document !== 'undefined' && createPortal(
+          <AnimatePresence>
+            {showVictoryAnimation && (
+              <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="treasure-victory-title"
+                className="fixed inset-0 z-[100] flex min-h-screen items-center justify-center overflow-hidden bg-[#030817]/95 px-5 py-10 text-center backdrop-blur-md"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.4 }}
+              >
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(245,197,66,0.2)_0%,rgba(9,20,46,0.25)_42%,transparent_72%)]" />
+                <motion.div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#F5C542]/50"
+                  initial={{ opacity: 0, scale: 0.2 }}
+                  animate={{ opacity: [0, 0.9, 0], scale: [0.2, 1.4, 2.4] }}
+                  transition={{ duration: 1.5, delay: 0.35, ease: 'easeOut' }}
+                />
+                <div className="relative z-10 flex w-full max-w-xl flex-col items-center">
+                  <motion.div
+                    className="rounded-full"
+                    animate={isVictoryChestOpen
+                      ? { y: [18, -8, 0], scale: [0.85, 1.12, 1] }
+                      : { y: 18, scale: 0.85 }}
+                    transition={{ duration: 0.75, ease: 'easeOut' }}
+                  >
+                    <TreasureChestIllustration
+                      isOpen={isVictoryChestOpen}
+                      className="h-52 w-60 drop-shadow-[0_0_36px_rgba(245,197,66,0.65)] sm:h-72 sm:w-80"
+                    />
+                  </motion.div>
+                  <motion.h2
+                    id="treasure-victory-title"
+                    className="mt-4 font-display text-5xl font-black tracking-[0.12em] text-[#FDE047] drop-shadow-[0_0_22px_rgba(245,197,66,0.8)] sm:mt-6 sm:text-7xl"
+                    initial={{ opacity: 0, y: 30, scale: 0.7 }}
+                    animate={isVictoryChestOpen
+                      ? { opacity: 1, y: 0, scale: [0.7, 1.12, 1] }
+                      : { opacity: 0, y: 30, scale: 0.7 }}
+                    transition={{ duration: 0.65, delay: isVictoryChestOpen ? 0.25 : 0, type: 'spring', stiffness: 180, damping: 14 }}
+                  >
+                    YOU WIN!
+                  </motion.h2>
+                  <motion.p
+                    className="mt-3 text-base font-semibold text-white sm:text-xl"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={isVictoryChestOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+                    transition={{ duration: 0.45, delay: isVictoryChestOpen ? 0.55 : 0 }}
+                  >
+                    You found Barbe-Rouillée’s treasure!
+                  </motion.p>
+                  <motion.button
+                    type="button"
+                    autoFocus
+                    onClick={() => setShowVictoryAnimation(false)}
+                    className="mt-8 min-h-12 rounded-full bg-[#F5C542] px-8 py-3 text-sm font-black uppercase tracking-wider text-[#07132E] shadow-[0_8px_28px_rgba(245,197,66,0.35)] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/70"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={isVictoryChestOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+                    transition={{ duration: 0.4, delay: isVictoryChestOpen ? 0.9 : 0 }}
+                  >
+                    Continue
+                  </motion.button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
+
         {/* ── Bouton CTA principal + Pied de page ── */}
-        <div className="mt-3 flex flex-col items-center gap-1 pb-3 sm:mt-4">
+        <div className="mt-1 flex flex-col items-center gap-1 pb-1 sm:mt-2">
           <button
             type="button"
             disabled={isAllCompleted}
@@ -364,7 +463,7 @@ export function TreasureTrailMap({
               soundEngine.play('stepUnlock');
               onPrimaryCta();
             }}
-            className="flex min-h-[50px] w-full max-w-[280px] items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#E11D48] to-[#B91C1C] px-6 text-sm font-black tracking-widest text-white shadow-[0_10px_28px_rgba(220,38,38,0.5)] transition-all hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-default disabled:bg-emerald-700 disabled:shadow-none sm:max-w-xs sm:text-base"
+            className="flex min-h-[42px] w-full max-w-[280px] items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#E11D48] to-[#B91C1C] px-6 text-xs font-black tracking-widest text-white shadow-[0_10px_28px_rgba(220,38,38,0.5)] transition-all hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-default disabled:bg-emerald-700 disabled:shadow-none sm:max-w-xs sm:text-sm"
           >
             {isAllCompleted && <Sparkles className="h-4 w-4" />}
             {isAllCompleted

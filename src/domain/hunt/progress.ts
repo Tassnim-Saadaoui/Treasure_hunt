@@ -6,6 +6,8 @@ export function createInitialProgressState(): HuntProgressState {
   return {
     profile: null,
     completedIds: [],
+    timedOutIds: [],
+    zeroScoreIds: [],
     hintsUsedByChallenge: {},
     startedAt: null,
     completedAt: null,
@@ -21,6 +23,12 @@ export function normalizeProgressState(value: unknown): HuntProgressState {
   const completedIds = Array.isArray(candidate.completedIds)
     ? [...new Set(candidate.completedIds.filter(isChallengeId))].sort((a, b) => a - b)
     : [];
+  const timedOutIds = Array.isArray(candidate.timedOutIds)
+    ? [...new Set(candidate.timedOutIds.filter(isChallengeId))].sort((a, b) => a - b)
+    : [];
+  const zeroScoreIds = Array.isArray(candidate.zeroScoreIds)
+    ? [...new Set(candidate.zeroScoreIds.filter(isChallengeId))].sort((a, b) => a - b)
+    : [];
   const hintsUsedByChallenge: Record<number, number> = {};
 
   if (candidate.hintsUsedByChallenge && typeof candidate.hintsUsedByChallenge === 'object') {
@@ -35,6 +43,8 @@ export function normalizeProgressState(value: unknown): HuntProgressState {
   return {
     profile: normalizeExplorerProfile(candidate.profile),
     completedIds,
+    timedOutIds,
+    zeroScoreIds,
     hintsUsedByChallenge,
     startedAt: isTimestamp(candidate.startedAt) ? candidate.startedAt : null,
     completedAt: isTimestamp(candidate.completedAt) ? candidate.completedAt : null,
@@ -69,6 +79,27 @@ export function completeChallenge(
     startedAt: state.startedAt ?? now,
     completedIds,
     completedAt: isComplete ? state.completedAt ?? now : state.completedAt,
+  };
+}
+
+export function timeOutChallenge(state: HuntProgressState, id: ChallengeId): HuntProgressState {
+  if (state.timedOutIds.includes(id)) return state;
+  return {
+    ...state,
+    timedOutIds: [...state.timedOutIds, id].sort((a, b) => a - b),
+  };
+}
+
+export function completeChallengeWithoutScore(
+  state: HuntProgressState,
+  id: ChallengeId,
+  now = Date.now()
+): HuntProgressState {
+  const completedState = completeChallenge(state, id, now);
+  if (completedState.zeroScoreIds.includes(id)) return completedState;
+  return {
+    ...completedState,
+    zeroScoreIds: [...completedState.zeroScoreIds, id].sort((a, b) => a - b),
   };
 }
 

@@ -4,7 +4,7 @@
 
 # NATEG Treasure Hunt
 
-An interactive treasure hunt built with React, TypeScript, Vite, and Supabase. Player avatars load from the public `Avatars` Storage bucket. The game stores challenge progression locally and syncs its current challenge and completion count to the `players` table.
+An interactive treasure hunt built with React, TypeScript, Vite, and Supabase. Player avatars load from the public `Avatars` Storage bucket. The game stores challenge progression locally and syncs challenge scores and completed-game duration to the `players` table. On the same browser, a player's session, last visited map or challenge, and each challenge's start time are remembered so they can resume after reopening the app without resetting the challenge timer. Each challenge's score and countdown limit come from the `challenge` table through the server-side player-auth Edge Function; challenges completed after time expires or with a wrong answer remain playable but earn no points. Wrong answers show feedback before the player continues. The leaderboard ranks completed games by score descending, then total elapsed time ascending.
 
 ## Architecture
 

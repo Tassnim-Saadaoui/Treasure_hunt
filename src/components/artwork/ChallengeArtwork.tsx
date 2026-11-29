@@ -1,8 +1,13 @@
 import type { ChallengeId } from '../../domain/hunt/types';
+import { motion } from 'motion/react';
 import { AlertTriangle, Building2, BotMessageSquare, Drone, Drum, Fingerprint, Map, MapPinned } from 'lucide-react';
 
 interface ArtworkProps {
   className?: string;
+}
+
+interface TreasureChestArtworkProps extends ArtworkProps {
+  isOpen?: boolean;
 }
 
 export function CompassIllustration({ className = 'w-16 h-16' }: ArtworkProps) {
@@ -168,7 +173,10 @@ export function GoldenKeyIllustration({ className = 'w-16 h-16' }: ArtworkProps)
   );
 }
 
-export function TreasureChestIllustration({ className = 'w-32 h-32' }: ArtworkProps) {
+export function TreasureChestIllustration({
+  className = 'w-32 h-32',
+  isOpen = true,
+}: TreasureChestArtworkProps) {
   return (
     <svg viewBox="0 0 140 120" fill="none" className={className} aria-hidden="true">
       <defs>
@@ -183,18 +191,35 @@ export function TreasureChestIllustration({ className = 'w-32 h-32' }: ArtworkPr
         </linearGradient>
       </defs>
       <ellipse cx="70" cy="106" rx="46" ry="8" fill="#000000" fillOpacity="0.45" />
-      {/* Open Lid */}
-      <path d="M26 52 C26 24, 52 14, 92 22 L110 40 L34 56 Z" fill="url(#chestWood)" stroke="url(#chestGold)" strokeWidth="5" />
-      <path d="M46 22 L62 48M74 20 L88 44" stroke="url(#chestGold)" strokeWidth="4" />
-      {/* Gold & Gems inside */}
+      <motion.g
+        initial={false}
+        animate={{ rotate: isOpen ? -42 : 0 }}
+        transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
+        style={{ transformOrigin: '30px 56px' }}
+      >
+        <path
+          d="M26 56V43C26 27 43 18 70 18C97 18 114 27 114 43V56Z"
+          fill="url(#chestWood)"
+          stroke="url(#chestGold)"
+          strokeWidth="5"
+          strokeLinejoin="round"
+        />
+        <path d="M46 23L62 52M74 20L88 52" stroke="url(#chestGold)" strokeWidth="4" />
+      </motion.g>
       <ellipse cx="72" cy="56" rx="38" ry="13" fill="#451A03" />
-      <circle cx="52" cy="52" r="7" fill="#FACC15" stroke="#CA8A04" strokeWidth="1.5" />
-      <circle cx="64" cy="48" r="8" fill="#FDE047" stroke="#CA8A04" strokeWidth="1.5" />
-      <circle cx="78" cy="50" r="7.5" fill="#FACC15" stroke="#CA8A04" strokeWidth="1.5" />
-      <circle cx="91" cy="53" r="6.5" fill="#FDE047" stroke="#CA8A04" strokeWidth="1.5" />
-      <polygon points="69,40 77,45 73,53 65,52" fill="#EC4899" />
-      <polygon points="84,42 93,44 90,52 82,49" fill="#38BDF8" />
-      <polygon points="56,43 62,48 56,54 50,48" fill="#34D399" />
+      <motion.g
+        initial={false}
+        animate={{ opacity: isOpen ? 1 : 0, y: isOpen ? 0 : 7 }}
+        transition={{ duration: 0.35, delay: isOpen ? 0.25 : 0 }}
+      >
+        <circle cx="52" cy="52" r="7" fill="#FACC15" stroke="#CA8A04" strokeWidth="1.5" />
+        <circle cx="64" cy="48" r="8" fill="#FDE047" stroke="#CA8A04" strokeWidth="1.5" />
+        <circle cx="78" cy="50" r="7.5" fill="#FACC15" stroke="#CA8A04" strokeWidth="1.5" />
+        <circle cx="91" cy="53" r="6.5" fill="#FDE047" stroke="#CA8A04" strokeWidth="1.5" />
+        <polygon points="69,40 77,45 73,53 65,52" fill="#EC4899" />
+        <polygon points="84,42 93,44 90,52 82,49" fill="#38BDF8" />
+        <polygon points="56,43 62,48 56,54 50,48" fill="#34D399" />
+      </motion.g>
       {/* Base */}
       <path d="M26 56 H114 L108 100 H32 Z" fill="url(#chestWood)" stroke="url(#chestGold)" strokeWidth="5" strokeLinejoin="round" />
       <rect x="38" y="56" width="8" height="44" fill="url(#chestGold)" />

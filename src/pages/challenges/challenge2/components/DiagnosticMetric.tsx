@@ -14,7 +14,7 @@ export function DiagnosticMetric({ metric }: DiagnosticMetricProps) {
       <div className="flex min-w-0 items-center gap-1.5">
         {metric.status && (
           needsInspection
-            ? <AlertCircle className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-label="À inspecter" />
+            ? <AlertCircle className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-label="Inspect" />
             : <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-label="Normal" />
         )}
         <p className={`truncate text-[0.68rem] font-semibold sm:text-xs ${needsInspection ? 'text-amber-100' : 'text-white'}`}>

@@ -5,9 +5,28 @@ export interface PlayerRecord {
   nickname: string;
   avatar: string;
   score: number;
+  game_started_at: string;
+  game_finished_at: string | null;
+  elapsed_seconds: number | null;
+  timed_out_challenges: number[];
+  zero_score_challenges: number[];
   current_challenge: number;
   completed_challenges: number;
   created_at: string;
+}
+
+export interface LeaderboardEntry {
+  id: string;
+  nickname: string;
+  score: number;
+  elapsed_seconds: number;
+  game_finished_at: string;
+}
+
+export interface ChallengeRules {
+  id: ChallengeId;
+  score: number;
+  time: number;
 }
 
 export interface PlayerAuthResult {
@@ -26,6 +45,43 @@ export class PlayerAuthError extends Error {
 }
 
 let activeNickname: string | null = null;
+const PLAYER_SESSION_KEY = 'nateg_player_session_v1';
+
+export interface SavedPlayerCredentials {
+  nickname: string;
+  avatar: string;
+}
+
+export function getSavedPlayerCredentials(): SavedPlayerCredentials | null {
+  if (typeof window === 'undefined') return null;
+
+  try {
+    const raw = window.localStorage.getItem(PLAYER_SESSION_KEY);
+    if (!raw) return null;
+    const saved = JSON.parse(raw) as Partial<SavedPlayerCredentials>;
+    if (
+      typeof saved.nickname !== 'string' ||
+      saved.nickname.length < 2 ||
+      saved.nickname.length > 20 ||
+      !/^[\p{L}\p{N} _-]+$/u.test(saved.nickname) ||
+      typeof saved.avatar !== 'string' ||
+      !/^avatar[1-8]\.jpg$/.test(saved.avatar)
+    ) {
+      return null;
+    }
+    return { nickname: saved.nickname, avatar: saved.avatar };
+  } catch {
+    return null;
+  }
+}
+
+function normalizeChallengeIds(ids: number[] | null | undefined): ChallengeId[] {
+  return Array.isArray(ids)
+    ? [...new Set(ids.filter((id): id is ChallengeId =>
+      Number.isInteger(id) && id >= 1 && id <= 6
+    ))].sort((a, b) => a - b)
+    : [];
+}
 
 function getFunctionConfig(): { url: string; apiKey: string } {
   const projectUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/+$/, '');
@@ -84,8 +140,14 @@ function toProgress(player: PlayerRecord): HuntProgressState {
     { length: restoredCount },
     (_, index) => index + 1 as ChallengeId
   );
+  const gameStartedAt = Date.parse(player.game_started_at);
   const createdAt = Date.parse(player.created_at);
-  const startedAt = Number.isFinite(createdAt) ? createdAt : Date.now();
+  const startedAt = Number.isFinite(gameStartedAt)
+    ? gameStartedAt
+    : Number.isFinite(createdAt)
+      ? createdAt
+      : Date.now();
+  const gameFinishedAt = player.game_finished_at ? Date.parse(player.game_finished_at) : NaN;
 
   return {
     profile: {
@@ -96,9 +158,11 @@ function toProgress(player: PlayerRecord): HuntProgressState {
       avatar: player.avatar,
     },
     completedIds,
+    timedOutIds: normalizeChallengeIds(player.timed_out_challenges),
+    zeroScoreIds: normalizeChallengeIds(player.zero_score_challenges),
     hintsUsedByChallenge: {},
     startedAt,
-    completedAt: null,
+    completedAt: Number.isFinite(gameFinishedAt) ? gameFinishedAt : null,
     soundEnabled: true,
   };
 }
@@ -113,6 +177,14 @@ export async function authenticatePlayer(input: {
   if (!payload?.player) {
     throw new PlayerAuthError('The login service returned incomplete player data.', 502);
   }
+  try {
+    window.localStorage.setItem(PLAYER_SESSION_KEY, JSON.stringify(input));
+  } catch {
+    throw new PlayerAuthError(
+      'Could not remember your player on this device. Enable browser storage and try again.',
+      0
+    );
+  }
   activeNickname = input.nickname;
   return { player: payload.player, progress: toProgress(payload.player) };
 }
@@ -126,7 +198,7 @@ export async function savePlayerProgress(progress: HuntProgressState): Promise<v
   });
 }
 
-export async function submitChallenge1Answer(answer: string): Promise<void> {
+export async function submitChallenge1Answer(answer: string): Promise<boolean> {
   if (!activeNickname) {
     throw new PlayerAuthError('Sign in before submitting a challenge answer.', 401);
   }
@@ -135,8 +207,44 @@ export async function submitChallenge1Answer(answer: string): Promise<void> {
     action: 'submitChallenge1',
     nickname: activeNickname,
     answer,
-  }) as { player?: PlayerRecord } | null;
-  if (!payload?.player) {
+  }) as { isCorrect?: boolean } | null;
+  if (typeof payload?.isCorrect !== 'boolean') {
     throw new PlayerAuthError('The challenge service returned incomplete player data.', 502);
   }
+  return payload.isCorrect;
+}
+
+export async function fetchLeaderboard(): Promise<LeaderboardEntry[]> {
+  const payload = await post({ action: 'leaderboard' }) as {
+    players?: LeaderboardEntry[];
+  } | null;
+  if (!Array.isArray(payload?.players)) {
+    throw new PlayerAuthError('The leaderboard service returned incomplete data.', 502);
+  }
+  return payload.players;
+}
+
+export async function fetchChallengeRules(): Promise<ChallengeRules[]> {
+  const payload = await post({ action: 'challengeRules' }) as {
+    challenges?: ChallengeRules[];
+  } | null;
+  const rules = payload?.challenges;
+  if (
+    !Array.isArray(rules) ||
+    rules.length !== 6 ||
+    rules.some((rule) =>
+      !Number.isInteger(rule.id) ||
+      rule.id < 1 ||
+      rule.id > 6 ||
+      !Number.isFinite(rule.score) ||
+      !Number.isFinite(rule.time) ||
+      rule.time <= 0
+    )
+  ) {
+    throw new PlayerAuthError(
+      'Challenge rules are unavailable. Apply the challenge-score migration and deploy the latest player-auth function.',
+      502
+    );
+  }
+  return rules;
 }

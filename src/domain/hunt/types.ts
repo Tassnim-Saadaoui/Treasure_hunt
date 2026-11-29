@@ -33,6 +33,8 @@ export interface ExplorerProfile {
 export interface HuntProgressState {
   profile: ExplorerProfile | null;
   completedIds: ChallengeId[];
+  timedOutIds: ChallengeId[];
+  zeroScoreIds: ChallengeId[];
   hintsUsedByChallenge: Record<number, number>;
   startedAt: number | null;
   completedAt: number | null;

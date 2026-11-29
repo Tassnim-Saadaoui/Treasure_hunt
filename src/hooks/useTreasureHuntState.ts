@@ -3,11 +3,13 @@ import type { HuntProgressRepository } from '../application/ports/HuntProgressRe
 import {
   areAllChallengesCompleted,
   completeChallenge as completeChallengeProgress,
+  completeChallengeWithoutScore as completeChallengeWithoutScoreProgress,
   createInitialProgressState,
   getNextChallengeId,
   joinHunt,
   recordHint,
   resetProgress,
+  timeOutChallenge as timeOutChallengeProgress,
   toggleSound as toggleSoundProgress,
 } from '../domain/hunt/progress';
 import { soundEngine } from '../lib/audio/soundEngine';
@@ -83,6 +85,14 @@ export function useTreasureHuntState(
     setState((current) => completeChallengeProgress(current, id));
   }, []);
 
+  const onCompleteChallengeWithoutScore = useCallback((id: ChallengeId) => {
+    setState((current) => completeChallengeWithoutScoreProgress(current, id));
+  }, []);
+
+  const onTimeOutChallenge = useCallback((id: ChallengeId) => {
+    setState((current) => timeOutChallengeProgress(current, id));
+  }, []);
+
   const revealHint = useCallback((id: ChallengeId) => {
     soundEngine.play('hint');
     setState((current) => recordHint(current, id));
@@ -103,6 +113,8 @@ export function useTreasureHuntState(
     toggleSound,
     joinAdventure,
     completeChallenge: onCompleteChallenge,
+    completeChallengeWithoutScore: onCompleteChallengeWithoutScore,
+    timeOutChallenge: onTimeOutChallenge,
     revealHint,
     resetHunt,
   };

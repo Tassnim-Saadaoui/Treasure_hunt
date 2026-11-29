@@ -5,8 +5,8 @@ import { batteryMetrics } from './droneDiagnosticData';
 export function BatteryPanel() {
   return (
     <DiagnosticPanel
-      title="Batterie"
-      description="Alimentation du drone"
+      title="Battery"
+      description="Drone power"
       icon={<BatteryCharging className="h-5 w-5" />}
       metrics={batteryMetrics}
     />

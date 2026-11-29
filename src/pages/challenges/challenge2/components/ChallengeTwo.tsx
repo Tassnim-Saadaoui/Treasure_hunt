@@ -11,6 +11,7 @@ import { HintButton } from './HintButton';
 import { HintModal } from './HintModal';
 import { SituationCard } from './SituationCard';
 import { ValidationResult } from './ValidationResult';
+import { useAnswerCooldown } from '../../hooks/useAnswerCooldown';
 
 type AnswerStatus = 'correct' | 'incorrect' | null;
 
@@ -21,6 +22,7 @@ export function ChallengeTwo({
   onVoyageToMap,
 }: ChallengePageProps) {
   const isAlreadySolved = completedIds.includes(2);
+  const { isLocked, remainingSeconds, startCooldown } = useAnswerCooldown('drone-diagnostic');
   const [selectedAnswer, setSelectedAnswer] = useState<DiagnosticAnswer | null>(null);
   const [answerStatus, setAnswerStatus] = useState<AnswerStatus>(isAlreadySolved ? 'correct' : null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -29,9 +31,9 @@ export function ChallengeTwo({
   const [answerError, setAnswerError] = useState<string | null>(null);
 
   const handleSubmit = async () => {
-    if (!isUnlocked || isSubmitting || answerStatus === 'correct' || isAlreadySolved) return;
+    if (!isUnlocked || isSubmitting || isLocked || answerStatus === 'correct' || isAlreadySolved) return;
     if (!selectedAnswer) {
-      setAnswerError('Sélectionnez une proposition avant de valider.');
+      setAnswerError('Select an option before submitting.');
       setAnswerStatus(null);
       return;
     }
@@ -48,6 +50,7 @@ export function ChallengeTwo({
       onComplete(2);
     } else {
       soundEngine.play('error');
+      startCooldown();
     }
   };
 
@@ -82,7 +85,7 @@ export function ChallengeTwo({
         <section className="mt-auto rounded-t-[1.8rem] border-t border-blue-100 bg-gradient-to-b from-white to-[#f2f4ff] px-3 pb-3 pt-3 text-slate-900 shadow-[0_-8px_24px_rgba(179,197,255,0.18)] sm:px-5 sm:pt-4">
           <AnswerOptions
             value={selectedAnswer}
-            disabled={solved || isSubmitting}
+            disabled={solved || isSubmitting || isLocked}
             onChange={(value) => {
               setSelectedAnswer(value);
               setAnswerStatus(null);
@@ -99,21 +102,30 @@ export function ChallengeTwo({
             status={answerStatus}
             onContinue={() => onVoyageToMap(2)}
           />
+          {isLocked && (
+            <p className="mb-2 text-center text-xs font-semibold text-amber-700" role="status">
+              Incorrect answer. Try again in {remainingSeconds} second{remainingSeconds === 1 ? '' : 's'}.
+            </p>
+          )}
 
           {!solved && (
             <button
               type="button"
               onClick={() => void handleSubmit()}
-              disabled={!isUnlocked || isSubmitting}
+              disabled={!isUnlocked || isSubmitting || isLocked}
               className="flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#fa1235] to-[#d90025] px-5 py-2.5 text-base font-bold text-white shadow-[0_8px_20px_rgba(220,0,38,0.24)] transition-transform hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:text-lg"
             >
               <CircleCheck className="h-6 w-6" strokeWidth={2.5} aria-hidden="true" />
-              {isSubmitting ? 'Analyse en cours…' : 'Valider'}
+              {isSubmitting
+                ? 'Analyse en cours…'
+                : isLocked
+                  ? `Try again in ${remainingSeconds}s`
+                  : 'Submit'}
             </button>
           )}
           {!isUnlocked && (
             <p className="mt-2 text-center text-xs font-semibold text-[#c8102e]" role="alert">
-              Ce challenge est encore verrouillé.
+              This challenge is still locked.
             </p>
           )}
           <div className="mx-auto mt-3 h-1.5 w-1/2 max-w-36 rounded-full bg-[#2f4f91]" aria-hidden="true" />
@@ -124,12 +136,12 @@ export function ChallengeTwo({
               whileTap={{ scale: 0.98 }}
               className="mt-3 flex min-h-11 w-full items-center justify-center rounded-full bg-[#087cf0] px-5 text-sm font-bold text-white"
             >
-              Retourner à la carte
+              Return to the map
             </motion.button>
           )}
           <p className="mt-2 flex items-center justify-center gap-1 text-[0.65rem] text-slate-500">
             <Info className="h-3.5 w-3.5" aria-hidden="true" />
-            Un seul diagnostic peut être sélectionné.
+            Select one diagnosis.
           </p>
         </section>
       </div>

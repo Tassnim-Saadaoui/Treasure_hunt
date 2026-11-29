@@ -125,11 +125,11 @@ export function ParrotEntranceAnimation({
       <div
         className="fixed inset-0 z-50 flex items-center justify-center bg-[#07132E]"
         role="status"
-        aria-label="Ouverture du challenge"
+        aria-label="Opening challenge"
       >
         <motion.img
           src={parrotClosedRaw}
-          alt="Perroquet tenant la carte au trésor"
+          alt="Parrot holding the treasure map"
           draggable={false}
           className="w-48 sm:w-64 h-auto select-none drop-shadow-[0_14px_24px_rgba(0,0,0,0.6)]"
           initial={{ opacity: 0 }}
@@ -146,7 +146,7 @@ export function ParrotEntranceAnimation({
       className="fixed inset-0 z-50 overflow-hidden flex items-center justify-center select-none"
       style={{ perspective: '1000px' }}
       role="status"
-      aria-label="Le perroquet s'envole avec la carte au trésor"
+      aria-label="The parrot flies away with the treasure map"
     >
       {/* Fond maritime sombre */}
       <motion.div
@@ -236,7 +236,7 @@ export function ParrotEntranceAnimation({
             {/* Frame : closed (PNG transparent, perroquet avec carte) */}
             <img
               src={sprites.closed}
-              alt={activeFrame === 'closed' ? 'Perroquet rouge, bleu et jaune tenant la carte au trésor' : ''}
+              alt={activeFrame === 'closed' ? 'Red, blue, and yellow parrot holding the treasure map' : ''}
               aria-hidden={activeFrame !== 'closed'}
               draggable={false}
               className={`absolute inset-0 w-full h-full object-contain drop-shadow-[0_24px_30px_rgba(0,0,0,0.52)] transition-opacity duration-[120ms] ${
@@ -247,7 +247,7 @@ export function ParrotEntranceAnimation({
             {/* Frame : ailes levées (JPG, fond supprimé) */}
             <img
               src={sprites.up}
-              alt={activeFrame === 'up' ? 'Perroquet ailes levées' : ''}
+              alt={activeFrame === 'up' ? 'Parrot with wings raised' : ''}
               aria-hidden={activeFrame !== 'up'}
               draggable={false}
               className={`absolute inset-0 w-full h-full object-contain drop-shadow-[0_24px_30px_rgba(0,0,0,0.52)] transition-opacity duration-[120ms] ${
@@ -258,7 +258,7 @@ export function ParrotEntranceAnimation({
             {/* Frame : ailes baissées (JPG, fond supprimé) */}
             <img
               src={sprites.down}
-              alt={activeFrame === 'down' ? 'Perroquet ailes baissées' : ''}
+              alt={activeFrame === 'down' ? 'Parrot with wings lowered' : ''}
               aria-hidden={activeFrame !== 'down'}
               draggable={false}
               className={`absolute inset-0 w-full h-full object-contain drop-shadow-[0_24px_30px_rgba(0,0,0,0.52)] transition-opacity duration-[120ms] ${
@@ -277,7 +277,7 @@ export function ParrotEntranceAnimation({
         animate={{ opacity: [0, 1, 1, 0], y: [6, 0, 0, -4] }}
         transition={{ duration: durationSeconds * 0.88, delay: 0.22, times: [0, 0.18, 0.70, 1] }}
       >
-        Gérard s'enfuit avec la carte… 🦜
+        Gérard is flying away with the map… 🦜
       </motion.p>
     </div>
   );

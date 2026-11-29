@@ -30,7 +30,7 @@ export function AIChatbotCard({ chatbot }: AIChatbotCardProps) {
       />
       <img
         src={chatbot.avatar}
-        alt={`Avatar du chatbot ${chatbot.name}`}
+        alt={`${chatbot.name} chatbot avatar`}
         className="relative z-10 aspect-square w-full max-w-[112px] rounded-full object-cover"
       />
       <h3

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { HeartPulse } from 'lucide-react';
+import { Radio } from 'lucide-react';
 
 interface DroneDeliveryTransitionProps {
   isActive: boolean;
@@ -17,7 +17,7 @@ export function DroneDeliveryTransition({ isActive }: DroneDeliveryTransitionPro
           transition={{ duration: 0.24 }}
           role="status"
           aria-live="polite"
-          aria-label="Le drone médical transporte le colis vers le challenge 2"
+          aria-label="The ISSATSo delivery drone has accidentally filmed Gérard"
         >
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#123c5d]/60 to-transparent" />
           <motion.div
@@ -81,9 +81,9 @@ export function DroneDeliveryTransition({ isActive }: DroneDeliveryTransitionPro
           </div>
 
           <div className="absolute bottom-[18%] flex flex-col items-center px-6 text-center">
-            <HeartPulse className="mb-2 h-7 w-7 text-rose-400" aria-hidden="true" />
-            <p className="text-sm font-bold tracking-wide text-white sm:text-base">Livraison médicale en route</p>
-            <p className="mt-1 text-xs text-cyan-100/70">Préparation du diagnostic suivant…</p>
+            <Radio className="mb-2 h-7 w-7 text-cyan-300" aria-hidden="true" />
+            <p className="text-sm font-bold tracking-wide text-white sm:text-base">Gérard caught on camera</p>
+            <p className="mt-1 text-xs text-cyan-100/70">Loading delivery drone video…</p>
           </div>
         </motion.div>
       )}

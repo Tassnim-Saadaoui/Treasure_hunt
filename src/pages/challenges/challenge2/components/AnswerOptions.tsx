@@ -3,10 +3,10 @@ import { Circle } from 'lucide-react';
 export type DiagnosticAnswer = 'propellers' | 'battery' | 'gps' | 'weight';
 
 const ANSWER_OPTIONS: Array<{ value: DiagnosticAnswer; label: string }> = [
-  { value: 'propellers', label: 'Défaillance des hélices.' },
-  { value: 'battery', label: 'Batterie insuffisante.' },
-  { value: 'gps', label: 'Perte du signal GPS.' },
-  { value: 'weight', label: 'Colis au-delà de la limite de poids.' },
+  { value: 'propellers', label: 'Propeller failure.' },
+  { value: 'battery', label: 'Insufficient battery power.' },
+  { value: 'gps', label: 'GPS signal lost.' },
+  { value: 'weight', label: 'The delivery parcel exceeds the weight limit.' },
 ];
 
 interface AnswerOptionsProps {
@@ -19,9 +19,9 @@ export function AnswerOptions({ value, disabled, onChange }: AnswerOptionsProps)
   return (
     <fieldset disabled={disabled} className="space-y-2">
       <legend className="mb-2 text-sm font-bold leading-relaxed text-[#10234b] sm:text-base">
-        Quel est le problème qui empêche le drone de décoller ?
+        What is preventing the drone from taking off?
       </legend>
-      <div role="radiogroup" aria-label="Causes possibles du blocage">
+      <div role="radiogroup" aria-label="Possible causes of the issue">
         {ANSWER_OPTIONS.map((option) => {
           const isSelected = value === option.value;
           return (

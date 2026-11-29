@@ -3,63 +3,63 @@
  *
  * HOW THE JIGSAW GEOMETRY WORKS
  * ─────────────────────────────
- * Each piece PNG is 584 × 498 px.  The piece's "core" rectangle starts at
- * (121, 121) in image space and measures 341 × 255 px.  The remaining 121 px
+ * Each piece PNG is 485 × 486 px. The piece's "core" rectangle starts at
+ * (93, 93) in image space and measures 299 × 300 px. The remaining 93 px
  * on every side is "tab space" — the region that may contain a protruding tab
  * OR an indentation (blank).  Adjacent pieces have complementary shapes: if
  * piece A's right edge has a tab, piece B's left edge has the matching blank.
  *
  * To assemble the puzzle seamlessly the pieces must OVERLAP on screen:
  *   • Place piece at grid position (row, col) with its image top-left at
- *       left = col × CORE_W − TAB   (= col × 341 − 121)
- *       top  = row × CORE_H − TAB   (= row × 255 − 121)
- *   • The piece image (584 px wide) therefore extends 121 px beyond its core
+ *       left = col × CORE_W − TAB   (= col × 299 − 93)
+ *       top  = row × CORE_H − TAB   (= row × 300 − 93)
+ *   • The piece image (485 px wide) therefore extends 93 px beyond its core
  *     cell on every side, sharing screen space with its neighbours.
  *   • Because the PNGs are RGBA the transparent blank of piece B is filled by
  *     the opaque tab of piece A that occupies the same pixels — no gap needed.
  *
- * The click-detection layer is a grid of 341 × 255 core cells placed on top.
+ * The click-detection layer is a grid of 299 × 300 core cells placed on top.
  * Clicking a cell swaps the logical piece IDs; the visual layer re-renders
  * with updated absolute positions immediately.
  */
 
 import { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeftRight, Shuffle, Sparkles } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, Shuffle } from 'lucide-react';
 import { soundEngine } from '../../../../lib/audio/soundEngine';
-import piece1 from '../puzzle/1.png';
-import piece2 from '../puzzle/2.png';
-import piece3 from '../puzzle/3.png';
-import piece4 from '../puzzle/4.png';
-import piece5 from '../puzzle/5.png';
-import piece6 from '../puzzle/6.png';
-import piece7 from '../puzzle/7.png';
-import piece8 from '../puzzle/8.png';
-import piece9 from '../puzzle/9.png';
-import piece10 from '../puzzle/10.png';
-import piece11 from '../puzzle/11.png';
-import piece12 from '../puzzle/12.png';
+import piece1 from '../puzzle1/1.png';
+import piece2 from '../puzzle1/2.png';
+import piece3 from '../puzzle1/3.png';
+import piece4 from '../puzzle1/4.png';
+import piece5 from '../puzzle1/5.png';
+import piece6 from '../puzzle1/6.png';
+import piece7 from '../puzzle1/7.png';
+import piece8 from '../puzzle1/8.png';
+import piece9 from '../puzzle1/9.png';
+import piece10 from '../puzzle1/10.png';
+import piece11 from '../puzzle1/11.png';
+import piece12 from '../puzzle1/12.png';
 
 // ─── Geometry constants (all values in native image pixels) ──────────────────
 
 /** Transparent buffer on each side of every piece image for tab space. */
-const TAB = 121;
+const TAB = 93;
 /** Width of one core grid cell. */
-const CORE_W = 341;
+const CORE_W = 299;
 /** Height of one core grid cell. */
-const CORE_H = 255;
+const CORE_H = 300;
 /** Native pixel width of each piece PNG. */
-const IMG_W = 584;
+const IMG_W = 485;
 /** Native pixel height of each piece PNG. */
-const IMG_H = 498;
+const IMG_H = 486;
 /** Number of columns. */
 const COLS = 3;
 /** Number of rows. */
 const ROWS = 4;
 /** Total width of the assembled core (without tabs). */
-const TOTAL_W = CORE_W * COLS; // 1023
+const TOTAL_W = CORE_W * COLS; // 897
 /** Total height of the assembled core (without tabs). */
-const TOTAL_H = CORE_H * ROWS; // 1020
+const TOTAL_H = CORE_H * ROWS; // 1200
 
 // ─── Piece images in order (index 0 = piece 1, …, index 11 = piece 12) ───────
 
@@ -186,8 +186,6 @@ export function TreasureMapPuzzle({ isSolved, onSolve, onRedirect, containerRef 
       soundEngine.play('treasureFanfare');
       setJustSolved(true);
       onSolve();
-      // Redirect to map after the banner animation completes (~3.2 s)
-      setTimeout(() => onRedirect(), 3200);
     }
   }
 
@@ -228,13 +226,25 @@ export function TreasureMapPuzzle({ isSolved, onSolve, onRedirect, containerRef 
       {/* Header row */}
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#F5C542]">La carte déchirée</p>
-          <p className="mt-1 text-sm text-slate-300">Échange les pièces pour reconstituer la carte.</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#F5C542]">ISSATSo Campus Map</p>
+          <p className="mt-1 text-sm text-slate-300">Reassemble the campus map to reveal the treasure’s location.</p>
         </div>
         <span className="shrink-0 rounded-full border border-white/10 bg-[#051029]/70 px-3 py-1.5 font-mono text-xs text-slate-300">
-          {moves} échange{moves === 1 ? '' : 's'}
+          {moves} {moves === 1 ? 'move' : 'moves'}
         </span>
       </div>
+
+      {justSolved && (
+        <div
+          role="status"
+          className="mb-3 rounded-xl border border-[#F5C542]/40 bg-[#F5C542]/10 px-4 py-3 text-center"
+        >
+          <p className="font-bold text-white">Map restored!</p>
+          <p className="mt-1 text-sm text-[#F5C542]">
+            The red X marks Barbe-Rouillée’s treasure on the ISSATSo campus.
+          </p>
+        </div>
+      )}
 
       {/*
         ┌─────────────────────────────────────────────────────────┐
@@ -257,7 +267,7 @@ export function TreasureMapPuzzle({ isSolved, onSolve, onRedirect, containerRef 
       <div
         ref={containerRef}
         className="mx-auto w-full max-w-[600px] overflow-hidden rounded-2xl border border-[#D2AE63]/70 bg-[#D8C18C] p-3 shadow-[0_18px_40px_rgba(0,0,0,0.28)] sm:p-4"
-        aria-label="Puzzle de la carte au trésor, douze pièces à remettre dans l'ordre"
+        aria-label="Treasure map puzzle with twelve pieces to put in order"
       >
         {/* Inner container: aspect ratio = TOTAL_W / TOTAL_H */}
         <div
@@ -317,7 +327,7 @@ export function TreasureMapPuzzle({ isSolved, onSolve, onRedirect, containerRef 
                 type="button"
                 onClick={() => handleCellClick(position)}
                 disabled={isSolved}
-                aria-label={`Pièce du puzzle à la position ${position + 1}${isSelected ? ', sélectionnée' : ''}`}
+                aria-label={`Puzzle piece at position ${position + 1}${isSelected ? ', selected' : ''}`}
                 aria-pressed={isSelected}
                 className={[
                   'absolute cursor-pointer rounded-sm border-2 transition-[border-color,background-color] duration-150',
@@ -412,70 +422,20 @@ export function TreasureMapPuzzle({ isSolved, onSolve, onRedirect, containerRef 
             )}
           </AnimatePresence>
 
-          {/* ── Success banner (appears over the solved puzzle) ── */}
-          <AnimatePresence>
-            {justSolved && (
-              <motion.div
-                key="success-banner"
-                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2"
-                style={{ zIndex: 50 }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.8, duration: 0.4 }}
-              >
-                {/* Dark vignette behind text */}
-                <div className="absolute inset-0 rounded-lg bg-[#07132E]/60 backdrop-blur-[2px]" />
-
-                <motion.div
-                  className="relative flex flex-col items-center gap-2 px-4 text-center"
-                  initial={{ scale: 0.7, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ delay: 0.95, type: 'spring', stiffness: 320, damping: 22 }}
-                >
-                  {/* Sparkle icon */}
-                  <motion.div
-                    animate={{ rotate: [0, 15, -15, 10, -10, 0], scale: [1, 1.25, 1] }}
-                    transition={{ delay: 1.1, duration: 0.7, ease: 'easeInOut' }}
-                  >
-                    <Sparkles className="h-10 w-10 text-[#F5C542] drop-shadow-[0_0_12px_rgba(245,197,66,0.9)]" />
-                  </motion.div>
-
-                  <p className="font-display text-xl font-black tracking-wide text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] sm:text-2xl">
-                    Challenge 6 résolu !
-                  </p>
-                  <p className="text-sm font-semibold text-[#F5C542] drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
-                    La carte est reconstituée avec succès ✓
-                  </p>
-
-                  {/* Redirect countdown dots */}
-                  <motion.div
-                    className="mt-1 flex gap-1.5"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 1.5 }}
-                  >
-                    {[0, 1, 2].map((i) => (
-                      <motion.span
-                        key={i}
-                        className="h-1.5 w-1.5 rounded-full bg-[#F5C542]"
-                        animate={{ opacity: [0.3, 1, 0.3] }}
-                        transition={{ duration: 1, delay: 1.6 + i * 0.2, repeat: Infinity }}
-                      />
-                    ))}
-                  </motion.div>
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
         </div>
       </div>
 
       {/* Footer row */}
       <div className="mt-3 flex items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-xs text-slate-400">
-          <ArrowLeftRight className="h-4 w-4 shrink-0 text-[#F5C542]" />
-          Sélectionne deux pièces pour les échanger.
+          {isSolved ? (
+            <span>The red X shows where the treasure is hidden.</span>
+          ) : (
+            <>
+              <ArrowLeftRight className="h-4 w-4 shrink-0 text-[#F5C542]" />
+              Select two pieces to swap them.
+            </>
+          )}
         </p>
         {!isSolved && (
           <button
@@ -483,7 +443,16 @@ export function TreasureMapPuzzle({ isSolved, onSolve, onRedirect, containerRef 
             onClick={handleShuffle}
             className="flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-white/10 bg-[#051029]/60 px-3 text-xs font-semibold text-slate-300 transition-colors hover:border-white/25 hover:text-white"
           >
-            <Shuffle className="h-3.5 w-3.5" /> Mélanger
+            <Shuffle className="h-3.5 w-3.5" /> Shuffle
+          </button>
+        )}
+        {isSolved && (
+          <button
+            type="button"
+            onClick={onRedirect}
+            className="flex min-h-10 shrink-0 items-center gap-2 rounded-lg bg-[#F5C542] px-4 text-xs font-bold text-[#07132E] transition-colors hover:bg-yellow-300"
+          >
+            Continue to trail <ArrowRight className="h-4 w-4" />
           </button>
         )}
       </div>

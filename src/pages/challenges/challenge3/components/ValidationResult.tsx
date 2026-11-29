@@ -31,12 +31,12 @@ export function ValidationResult({ result, onContinue }: ValidationResultProps) 
               : <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />}
             <div className="min-w-0 flex-1">
               <p className="text-sm font-bold">
-                {result === 'correct' ? 'Bonne déduction !' : 'Pas encore. Réexaminez les déclarations.'}
+                {result === 'correct' ? 'Good deduction!' : 'Not yet. Review the statements.'}
               </p>
               <p className="mt-1 text-xs leading-relaxed">
                 {result === 'correct'
-                  ? 'Vous avez identifié le terminal infecté en analysant les déclarations.'
-                  : 'Un seul terminal dit vrai et les deux autres mentent. Réexaminez les trois déclarations, puis réessayez.'}
+                  ? 'You found the terminal holding Gérard’s nest-location report.'
+                  : 'Only one terminal tells the truth, and the other two lie. Review all three statements, then try again.'}
               </p>
               {result === 'correct' && (
                 <button
@@ -44,7 +44,7 @@ export function ValidationResult({ result, onContinue }: ValidationResultProps) 
                   onClick={onContinue}
                   className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-[#087cf0] px-4 text-xs font-bold text-white transition hover:bg-[#0564c8]"
                 >
-                  Continuer vers la carte <ArrowRight className="h-4 w-4" />
+                  Continue to the map <ArrowRight className="h-4 w-4" />
                 </button>
               )}
             </div>

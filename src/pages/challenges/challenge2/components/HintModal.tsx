@@ -38,13 +38,13 @@ export function HintModal({ isOpen, hintsSeen, onNext, onClose }: HintModalProps
             <div className="flex items-center justify-between gap-3">
               <h2 id="drone-hint-title" className="flex items-center gap-2 text-lg font-bold text-white">
                 <Lightbulb className="h-6 w-6 text-amber-400" aria-hidden="true" />
-                Indice {hintIndex + 1} <span className="text-sm font-medium text-cyan-300">/ 3</span>
+                Hint {hintIndex + 1} <span className="text-sm font-medium text-cyan-300">/ 3</span>
               </h2>
               <button
                 type="button"
                 onClick={onClose}
                 className="rounded-full p-2 text-blue-300 transition-colors hover:bg-white/10 hover:text-white"
-                aria-label="Fermer les indices"
+                aria-label="Close hints"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -53,7 +53,7 @@ export function HintModal({ isOpen, hintsSeen, onNext, onClose }: HintModalProps
               {progressiveHints[hintIndex]}
             </p>
             <div className="mt-4 flex items-center justify-between gap-3">
-              <div className="flex gap-1.5" aria-label={`${hintIndex + 1} indice(s) affiché(s)`}>
+              <div className="flex gap-1.5" aria-label={`${hintIndex + 1} hint(s) shown`}>
                 {progressiveHints.map((_, index) => (
                   <span
                     key={index}
@@ -66,7 +66,7 @@ export function HintModal({ isOpen, hintsSeen, onNext, onClose }: HintModalProps
                 onClick={isLastHint ? onClose : onNext}
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-cyan-300/40 bg-[#087cf0]/20 px-4 text-sm font-semibold text-cyan-100 transition hover:bg-[#087cf0]/35"
               >
-                {isLastHint ? 'Terminer' : 'Indice suivant'}
+                {isLastHint ? 'Done' : 'Next hint'}
                 {!isLastHint && <ChevronRight className="h-4 w-4" />}
               </button>
             </div>
