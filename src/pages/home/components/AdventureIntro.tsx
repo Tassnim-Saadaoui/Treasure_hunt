@@ -94,7 +94,7 @@ export function AdventureIntro({ isOpen, playerName, onStart }: AdventureIntroPr
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         >
           <img
-            src="/issatso-island.jpeg"
+            src="/issatso_tel.png"
             alt=""
             aria-hidden="true"
             className="pointer-events-none fixed inset-0 z-0 h-full w-full object-cover object-center"
