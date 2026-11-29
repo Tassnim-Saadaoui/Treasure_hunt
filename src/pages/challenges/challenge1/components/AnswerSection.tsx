@@ -2,6 +2,7 @@ import { CircleCheck } from 'lucide-react';
 
 interface AnswerSectionProps {
   value: string;
+  isSolved: boolean;
   isUnlocked: boolean;
   isSubmitting: boolean;
   isLocked: boolean;
@@ -13,6 +14,7 @@ interface AnswerSectionProps {
 
 export function AnswerSection({
   value,
+  isSolved,
   isUnlocked,
   isSubmitting,
   isLocked,
@@ -34,7 +36,7 @@ export function AnswerSection({
         id="challenge-keyword"
         type="text"
         value={value}
-        disabled={isLocked}
+        disabled={isSolved || isLocked}
         onChange={(event) => onChange(event.target.value)}
         placeholder="Enter the keyword..."
         autoComplete="off"
@@ -42,15 +44,17 @@ export function AnswerSection({
       />
       <button
         type="submit"
-        disabled={!isUnlocked || isSubmitting || isLocked}
+        disabled={!isSolved && (!isUnlocked || isSubmitting || isLocked)}
         className="mt-3 flex min-h-[3.6rem] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#fa1235] to-[#d90025] px-5 py-3 text-lg font-bold text-white shadow-[0_8px_20px_rgba(220,0,38,0.24)] transition-transform hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
       >
         <CircleCheck className="h-7 w-7" strokeWidth={2.5} aria-hidden="true" />
-        {isSubmitting
-          ? 'Checking…'
-          : isLocked
-            ? `Try again in ${remainingSeconds}s`
-            : 'Submit'}
+        {isSolved
+          ? 'Return to the map'
+          : isSubmitting
+            ? 'Checking…'
+            : isLocked
+              ? `Try again in ${remainingSeconds}s`
+              : 'Submit'}
       </button>
       {error && <p className="mt-2 text-center text-sm font-medium text-[#c8102e]" role="alert">{error}</p>}
       {isLocked && (

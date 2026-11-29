@@ -35,14 +35,13 @@ export function ChallengePage({
   }, []);
 
   const handleSubmit = useCallback(async () => {
+    if (isSolved) {
+      onVoyageToMap(1);
+      return;
+    }
     if (isLocked || isSubmitting) return;
     if (!isUnlocked) {
       setError('This challenge is still locked.');
-      return;
-    }
-
-    if (isSolved) {
-      onVoyageToMap(1);
       return;
     }
 
@@ -93,6 +92,7 @@ export function ChallengePage({
           <div className="mt-auto pt-4">
             <AnswerSection
               value={answer}
+              isSolved={isSolved}
               isUnlocked={isUnlocked}
               isSubmitting={isSubmitting}
               isLocked={isLocked}
