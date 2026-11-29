@@ -153,9 +153,6 @@ export function AdventureIntro({ isOpen, playerName, onStart }: AdventureIntroPr
                   transition={{ delay: 0.12, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <div className="mx-auto flex max-w-3xl flex-col items-center">
-                    <p className="mb-3 inline-flex rounded-full border border-[#F5C542]/45 bg-[#07132E]/75 px-3 py-1.5 text-[0.65rem] font-black uppercase tracking-[0.22em] text-[#F5C542] shadow-lg backdrop-blur-sm sm:mb-4 sm:text-xs">
-                      ISSATSo · Sousse
-                    </p>
                     <h1
                       id="adventure-intro-title"
                       className="font-display text-4xl font-black uppercase leading-[0.95] tracking-wide text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)] sm:text-6xl md:text-7xl"
