@@ -5,7 +5,6 @@ export interface ChallengePageProps {
   isUnlocked: boolean;
   onComplete: (id: ChallengeId) => void;
   onCompleteWithoutScore: (id: ChallengeId) => void;
-  onTimeOut: (id: ChallengeId) => void;
   onVoyageToMap: (fromId: ChallengeId) => void;
 }
 
