@@ -9,11 +9,9 @@ import { useTreasureHuntState } from './hooks/useTreasureHuntState';
 import { huntProgressRepository } from './infrastructure/persistence/LocalStorageHuntProgressRepository';
 import {
   authenticatePlayer,
-  fetchChallengeRules,
   getSavedPlayerCredentials,
   getAvatarPublicUrl,
   PlayerAuthError,
-  type ChallengeRules,
   type PlayerAuthResult,
   type PlayerRecord,
 } from './infrastructure/persistence/PlayerAuthClient';
@@ -47,8 +45,6 @@ export default function App() {
   const [isAdventureIntroOpen, setIsAdventureIntroOpen] = useState(false);
   const [authRestoreError, setAuthRestoreError] = useState<string | null>(null);
   const [sessionPersistenceError, setSessionPersistenceError] = useState<string | null>(null);
-  const [challengeRules, setChallengeRules] = useState<ChallengeRules[]>([]);
-  const [challengeRulesError, setChallengeRulesError] = useState<string | null>(null);
   const {
     state,
     isHydrated,
@@ -58,7 +54,6 @@ export default function App() {
     isAllCompleted,
     completeChallenge,
     completeChallengeWithoutScore,
-    timeOutChallenge,
   } = useTreasureHuntState(huntProgressRepository, authStatus === 'authenticated');
 
   useEffect(() => {
@@ -151,30 +146,6 @@ export default function App() {
     navigate('/map', { silent: true });
   }, [navigate, player]);
 
-  useEffect(() => {
-    if (authStatus !== 'authenticated') return;
-    let isCurrent = true;
-    void fetchChallengeRules()
-      .then((rules) => {
-        if (isCurrent) {
-          setChallengeRules(rules);
-          setChallengeRulesError(null);
-        }
-      })
-      .catch((error: unknown) => {
-        if (isCurrent) {
-          setChallengeRulesError(
-            error instanceof PlayerAuthError
-              ? error.message
-              : 'Could not load challenge scores and time limits.'
-          );
-        }
-      });
-    return () => {
-      isCurrent = false;
-    };
-  }, [authStatus]);
-
   const handleSelectChallenge = useCallback((id: ChallengeId) => {
     if (id === 3) {
       setIsDroneEntryActive(true);
@@ -265,11 +236,6 @@ export default function App() {
                   {sessionPersistenceError}
                 </p>
               )}
-              {challengeRulesError && (
-                <p role="alert" className="mb-4 rounded-xl border border-red-400/40 bg-red-950/50 px-4 py-3 text-sm text-red-100">
-                  {challengeRulesError}
-                </p>
-              )}
               {route.view === 'home' && (
                 <div>
                   {player && (
@@ -291,17 +257,7 @@ export default function App() {
                       <div className="min-w-0">
                         <p className="truncate font-bold text-white">{player.nickname}</p>
                         <p className="text-xs text-slate-300">
-                          Score {challengeRules.length
-                            ? challengeRules.reduce(
-                              (total, rule) => total + (
-                                state.completedIds.includes(rule.id) && !state.timedOutIds.includes(rule.id)
-                                  && !state.zeroScoreIds.includes(rule.id)
-                                  ? rule.score
-                                  : 0
-                              ),
-                              0
-                            )
-                            : player.score} · Challenge {Math.min(6, nextRecommendedId)} · {state.completedIds.length}/6 completed
+                          Challenge {Math.min(6, nextRecommendedId)} · {state.completedIds.length}/6 completed
                         </p>
                       </div>
                     </section>
@@ -321,19 +277,14 @@ export default function App() {
 
               {route.view === 'challenge' && player && (
                 <ChallengePages
-                  playerId={player.id}
                   challengeId={route.challengeId}
-                  challengeRules={challengeRules}
                   completedIds={state.completedIds}
-                  timedOutIds={state.timedOutIds}
-                  zeroScoreIds={state.zeroScoreIds}
                   isUnlocked={
                     route.challengeId <= nextRecommendedId ||
                     state.completedIds.includes(route.challengeId)
                   }
                   onComplete={completeChallenge}
                   onCompleteWithoutScore={completeChallengeWithoutScore}
-                  onTimeOut={timeOutChallenge}
                   onVoyageToMap={handleVoyageToMap}
                 />
               )}

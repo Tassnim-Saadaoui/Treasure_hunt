@@ -308,7 +308,7 @@ async function submitChallenge1(body: Record<string, unknown>): Promise<Response
   if (!player) return jsonResponse({ error: 'The username is not registered.' }, 404);
 
   return jsonResponse({
-    isCorrect: normalizeChallengeAnswer(body.answer) === 'bonjour',
+    isCorrect: normalizeChallengeAnswer(body.answer) === 'issatso-uav-log-0042',
   });
 }
 

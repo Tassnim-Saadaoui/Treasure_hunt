@@ -5,10 +5,28 @@ import { Lightbulb, X } from 'lucide-react';
 interface HintModalProps {
   isOpen: boolean;
   hint: string;
+  imageSrc: string;
+  imageAlt: string;
+  hintNumber: number;
+  canShowNext: boolean;
+  canShowPrevious: boolean;
+  onShowNext: () => void;
+  onShowPrevious: () => void;
   onClose: () => void;
 }
 
-export function HintModal({ isOpen, hint, onClose }: HintModalProps) {
+export function HintModal({
+  isOpen,
+  hint,
+  imageSrc,
+  imageAlt,
+  hintNumber,
+  canShowNext,
+  canShowPrevious,
+  onShowNext,
+  onShowPrevious,
+  onClose,
+}: HintModalProps) {
   const modalRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -45,7 +63,7 @@ export function HintModal({ isOpen, hint, onClose }: HintModalProps) {
           <div className="flex items-center justify-between">
             <h2 id="hint-title" className="flex items-center gap-2 text-lg font-bold text-white">
               <Lightbulb className="h-7 w-7 text-amber-400" aria-hidden="true" />
-              Hint
+              Hint {hintNumber} of 2
             </h2>
             <button
               type="button"
@@ -57,14 +75,35 @@ export function HintModal({ isOpen, hint, onClose }: HintModalProps) {
             </button>
           </div>
           <p className="mt-3 text-center text-sm leading-relaxed text-slate-100 sm:text-base">
-            {hint.split(/(power outlet|3 meters)/g).map((part, index) =>
-              part === 'power outlet' || part === '3 meters' ? (
-                <strong key={index} className="text-cyan-300">{part}</strong>
-              ) : (
-                part
-              ),
-            )}
+            {hint}
           </p>
+          <img
+            src={imageSrc}
+            alt={imageAlt}
+            className="mx-auto mt-3 max-h-56 w-auto max-w-full rounded-xl border border-white/15 object-contain"
+          />
+          {(canShowNext || canShowPrevious) && (
+            <div className="mt-4 flex gap-2">
+              {canShowPrevious && (
+                <button
+                  type="button"
+                  onClick={onShowPrevious}
+                  className="flex min-h-10 flex-1 items-center justify-center rounded-full border border-white/20 px-4 text-sm font-bold text-white transition hover:bg-white/10"
+                >
+                  Previous hint
+                </button>
+              )}
+              {canShowNext && (
+                <button
+                  type="button"
+                  onClick={onShowNext}
+                  className="flex min-h-10 flex-1 items-center justify-center rounded-full bg-[#087cf0] px-4 text-sm font-bold text-white transition hover:bg-[#0564c8]"
+                >
+                  Show next hint
+                </button>
+              )}
+            </div>
+          )}
           <span className="pointer-events-none absolute bottom-0 right-0 h-10 w-24 rounded-br-[1.5rem] rounded-tl-full border-t border-l border-[#ed1238]/60 bg-gradient-to-br from-transparent to-[#d4113d]/25" />
         </motion.section>
       )}

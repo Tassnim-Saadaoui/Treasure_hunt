@@ -108,15 +108,15 @@ export function Challenge5Page({
                 Signal decoded!
               </h2>
               <p className="mt-2 text-sm text-slate-400">
-                The final beats reveal the first campus landmark. Go to the ISSATSo main entrance and find the QR code.
+                Look for a door to find the QR code. In Challenge 2, use the picture hints if you need help: first the door, then the letter F beside it.
               </p>
 
               <div className="mt-6 rounded-2xl border border-[#F5C542]/30 bg-[#F5C542]/10 py-5">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#F5C542]">
-                  QR code location
+                  What to look for
                 </p>
                 <p className="mt-1 break-words font-mono text-2xl font-black tracking-[0.08em] text-white sm:text-3xl">
-                  MAIN ENTRANCE
+                  A DOOR
                 </p>
               </div>
 

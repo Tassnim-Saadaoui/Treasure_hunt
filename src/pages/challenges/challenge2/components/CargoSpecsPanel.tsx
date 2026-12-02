@@ -5,8 +5,7 @@ import { cargoMetrics } from './droneDiagnosticData';
 export function CargoSpecsPanel() {
   return (
     <DiagnosticPanel
-      title="Package details"
-      description="Delivery package"
+      title="Package"
       icon={<PackageSearch className="h-5 w-5" />}
       metrics={cargoMetrics}
     />

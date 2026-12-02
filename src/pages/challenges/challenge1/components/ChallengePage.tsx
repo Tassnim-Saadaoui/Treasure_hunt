@@ -10,8 +10,21 @@ import { QRCodeScanner } from './QRCodeScanner';
 import { SituationCard } from './SituationCard';
 import { ChallengeSuccessOverlay } from '../../components/ChallengeSuccessOverlay';
 import { useAnswerCooldown } from '../../hooks/useAnswerCooldown';
+import doorHintImage from '../hintImages/door.jpeg';
+import letterFHintImage from '../hintImages/f.jpeg';
 
-const hint = 'Look for the power outlet within 3 meters of the main entrance.';
+const HINTS = [
+  {
+    text: 'Look for this door to find the QR code.',
+    image: doorHintImage,
+    imageAlt: 'Blue metal door near the QR-code location',
+  },
+  {
+    text: 'Look for the letter F painted on the wall beside the door.',
+    image: letterFHintImage,
+    imageAlt: 'Letter F painted on the wall beside the door',
+  },
+] as const;
 
 export function ChallengePage({
   completedIds,
@@ -23,6 +36,7 @@ export function ChallengePage({
   const { isLocked, remainingSeconds, startCooldown } = useAnswerCooldown('qr-keyword');
   const [answer, setAnswer] = useState('');
   const [isHintOpen, setIsHintOpen] = useState(false);
+  const [hintLevel, setHintLevel] = useState(0);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccessOpen, setIsSuccessOpen] = useState(false);
@@ -33,6 +47,11 @@ export function ChallengePage({
     setError(null);
     setIsScannerOpen(false);
   }, []);
+
+  const openHint = () => {
+    if (hintLevel === 0) setHintLevel(1);
+    setIsHintOpen(true);
+  };
 
   const handleSubmit = useCallback(async () => {
     if (isSolved) {
@@ -86,8 +105,19 @@ export function ChallengePage({
               onClose={() => setIsScannerOpen(false)}
               onDetected={handleDetected}
             />
-            <HintButton onClick={() => setIsHintOpen(true)} />
-            <HintModal isOpen={isHintOpen} hint={hint} onClose={() => setIsHintOpen(false)} />
+            <HintButton onClick={openHint} />
+            <HintModal
+              isOpen={isHintOpen}
+              hint={HINTS[hintLevel - 1]?.text ?? HINTS[0].text}
+              imageSrc={HINTS[hintLevel - 1]?.image ?? HINTS[0].image}
+              imageAlt={HINTS[hintLevel - 1]?.imageAlt ?? HINTS[0].imageAlt}
+              hintNumber={Math.max(1, hintLevel)}
+              canShowNext={hintLevel === 1}
+              canShowPrevious={hintLevel === 2}
+              onShowNext={() => setHintLevel(2)}
+              onShowPrevious={() => setHintLevel(1)}
+              onClose={() => setIsHintOpen(false)}
+            />
           </main>
           <div className="mt-auto pt-4">
             <AnswerSection
@@ -111,7 +141,7 @@ export function ChallengePage({
         isOpen={isSuccessOpen}
         title="Drone flight log unlocked!"
         message="The QR code opens the drone’s flight log. Gérard’s video is still saved on the drone. Find out why the drone stopped, then bring it back to ISSATSo to upload the video."
-        clue="Hello"
+        clue="ISSATSO-UAV-LOG-0042"
         onContinue={() => onVoyageToMap(1)}
       />
     </>

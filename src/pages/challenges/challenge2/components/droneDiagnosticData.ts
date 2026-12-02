@@ -5,33 +5,23 @@ export interface DiagnosticMetric {
 }
 
 export const propulsionMetrics: DiagnosticMetric[] = [
-  { label: 'Propellers', value: 'Operating normally', status: 'normal' },
-  { label: 'Rotation', value: '4,820 RPM', status: 'normal' },
-  { label: 'Synchronization', value: 'Optimal', status: 'normal' },
-  { label: 'Motor temperature', value: '46 °C', status: 'normal' },
-  { label: 'Vibrations', value: '0.02 G', status: 'normal' },
-  { label: 'ESC controllers', value: 'Active · 4/4', status: 'normal' },
+  { label: 'Motor status', value: 'Normal', status: 'normal' },
+  { label: 'Propellers', value: 'Clear', status: 'normal' },
 ];
 
 export const batteryMetrics: DiagnosticMetric[] = [
   { label: 'Charge level', value: '98%', status: 'normal' },
-  { label: 'Voltage', value: 'Normal', status: 'normal' },
-  { label: 'Battery status', value: 'Operational', status: 'normal' },
-  { label: 'Temperature', value: 'Normal', status: 'normal' },
+  { label: 'Battery status', value: 'Normal', status: 'normal' },
 ];
 
 export const sensorMetrics: DiagnosticMetric[] = [
-  { label: 'GPS', value: '12 satellites', status: 'normal' },
-  { label: 'Signal', value: 'Stable', status: 'normal' },
-  { label: 'Altimeter', value: 'Operational', status: 'normal' },
-  { label: 'Gyroscope', value: 'Calibrated', status: 'normal' },
+  { label: 'Signal', value: 'Strong', status: 'normal' },
+  { label: 'Location', value: 'Found', status: 'normal' },
 ];
 
 export const cargoMetrics: DiagnosticMetric[] = [
-  { label: 'Package contents', value: 'Campus supplies' },
   { label: 'Weight on label', value: '1.8 kg' },
   { label: 'Drone weight limit', value: '2 kg' },
-  { label: 'Parcel condition', value: 'Soaked · inspect', status: 'inspect' },
 ];
 
 export const progressiveHints = [

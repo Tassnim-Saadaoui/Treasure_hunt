@@ -4,12 +4,11 @@ import { DiagnosticMetric } from './DiagnosticMetric';
 
 interface DiagnosticPanelProps {
   title: string;
-  description: string;
   icon: ReactNode;
   metrics: DiagnosticMetricData[];
 }
 
-export function DiagnosticPanel({ title, description, icon, metrics }: DiagnosticPanelProps) {
+export function DiagnosticPanel({ title, icon, metrics }: DiagnosticPanelProps) {
   return (
     <section
       role="tabpanel"
@@ -19,10 +18,7 @@ export function DiagnosticPanel({ title, description, icon, metrics }: Diagnosti
         <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-cyan-300/20 bg-cyan-950/60 text-cyan-300">
           {icon}
         </span>
-        <div>
-          <h3 className="text-xs font-bold text-white sm:text-sm">{title}</h3>
-          <p className="text-[0.62rem] text-slate-400">{description}</p>
-        </div>
+        <h3 className="text-xs font-bold text-white sm:text-sm">{title}</h3>
       </div>
       <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
         {metrics.map((metric) => <DiagnosticMetric key={metric.label} metric={metric} />)}

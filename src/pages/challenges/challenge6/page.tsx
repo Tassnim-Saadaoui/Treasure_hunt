@@ -104,9 +104,9 @@ export function Challenge6Page({
               <div>
                 <h2 className="font-display text-lg font-bold uppercase tracking-wide text-[#00B8FF]">The Situation</h2>
                 <p className="mt-2 text-sm leading-relaxed text-slate-100 sm:text-base">
-                  Barbe-Rouillée hid a treasure on the ISSATSo campus in Sousse and marked it on
-                  his only map. Gérard the parrot stole the map to strengthen his nest and tore it
-                  into twelve pieces. Reassemble it, find the red X, and go to the hiding place!
+                  Barbe-Rouillée hid a treasure on the ISSATSo campus and marked the location of a
+                  clue map on his campus map. Gérard stole it and tore it into twelve pieces.
+                  Reassemble it, go to the red X, and look for the clue map to find the treasure!
                 </p>
               </div>
             </div>

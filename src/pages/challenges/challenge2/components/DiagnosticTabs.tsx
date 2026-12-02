@@ -8,9 +8,9 @@ import { SensorsPanel } from './SensorsPanel';
 type DiagnosticTab = 'propulsion' | 'battery' | 'sensors' | 'cargo';
 
 const TABS: Array<{ id: DiagnosticTab; label: string; icon: typeof Gauge }> = [
-  { id: 'propulsion', label: 'Propulsion', icon: Gauge },
+  { id: 'propulsion', label: 'Motors', icon: Gauge },
   { id: 'battery', label: 'Battery', icon: BatteryCharging },
-  { id: 'sensors', label: 'Sensors', icon: RadioTower },
+  { id: 'sensors', label: 'GPS', icon: RadioTower },
   { id: 'cargo', label: 'Package', icon: PackageSearch },
 ];
 
@@ -22,11 +22,8 @@ export function DiagnosticTabs() {
     <section aria-labelledby={`${idPrefix}-title`} className="space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <h2 id={`${idPrefix}-title`} className="text-sm font-bold text-white sm:text-base">
-          Technical Diagnostics
+          Drone Status
         </h2>
-        <span className="text-[0.65rem] font-medium uppercase tracking-[0.14em] text-cyan-300/80">
-          Live Telemetry
-        </span>
       </div>
 
       <div role="tablist" aria-label="Diagnostic categories" className="grid grid-cols-4 gap-1.5 rounded-2xl border border-white/10 bg-[#06132d] p-1.5">

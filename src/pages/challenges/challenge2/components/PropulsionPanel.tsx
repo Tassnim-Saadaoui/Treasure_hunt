@@ -5,8 +5,7 @@ import { propulsionMetrics } from './droneDiagnosticData';
 export function PropulsionPanel() {
   return (
     <DiagnosticPanel
-      title="Propulsion"
-      description="Motors and propellers"
+      title="Motors"
       icon={<Gauge className="h-5 w-5" />}
       metrics={propulsionMetrics}
     />

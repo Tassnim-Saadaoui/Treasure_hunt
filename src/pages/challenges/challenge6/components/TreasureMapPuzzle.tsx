@@ -227,7 +227,7 @@ export function TreasureMapPuzzle({ isSolved, onSolve, onRedirect, containerRef 
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#F5C542]">ISSATSo Campus Map</p>
-          <p className="mt-1 text-sm text-slate-300">Reassemble the campus map to reveal the treasure’s location.</p>
+          <p className="mt-1 text-sm text-slate-300">Reassemble the campus map to find where a clue map is hidden.</p>
         </div>
         <span className="shrink-0 rounded-full border border-white/10 bg-[#051029]/70 px-3 py-1.5 font-mono text-xs text-slate-300">
           {moves} {moves === 1 ? 'move' : 'moves'}
@@ -240,8 +240,8 @@ export function TreasureMapPuzzle({ isSolved, onSolve, onRedirect, containerRef 
           className="mb-3 rounded-xl border border-[#F5C542]/40 bg-[#F5C542]/10 px-4 py-3 text-center"
         >
           <p className="font-bold text-white">Map restored!</p>
-          <p className="mt-1 text-sm text-[#F5C542]">
-            The red X marks Barbe-Rouillée’s treasure on the ISSATSo campus.
+          <p className="mt-1 text-base font-semibold text-[#F5C542] sm:text-lg">
+            Go to the red X and search for the hidden map. It will show you where to find the treasure.
           </p>
         </div>
       )}
@@ -429,7 +429,7 @@ export function TreasureMapPuzzle({ isSolved, onSolve, onRedirect, containerRef 
       <div className="mt-3 flex items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-xs text-slate-400">
           {isSolved ? (
-            <span>The red X shows where the treasure is hidden.</span>
+            <span>The red X marks where to search for the hidden map.</span>
           ) : (
             <>
               <ArrowLeftRight className="h-4 w-4 shrink-0 text-[#F5C542]" />
