@@ -87,15 +87,21 @@ export function AdventureIntro({ isOpen, playerName, onStart }: AdventureIntroPr
           aria-modal="true"
           aria-labelledby="adventure-intro-title"
           ref={dialogRef}
-          className="fixed inset-0 z-[120] overflow-y-auto bg-[#030817]/95 px-4 py-5 text-slate-100 backdrop-blur-md sm:px-6 sm:py-8"
+          className="fixed inset-0 z-[120] h-[100dvh] min-h-[100dvh] overflow-y-auto bg-[#030817] p-0 text-slate-100 overscroll-contain"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         >
+          <img
+            src="/issatso_tel.png"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-0 h-[100dvh] w-full object-cover object-center"
+          />
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(0,184,255,0.18),transparent_52%),radial-gradient(ellipse_at_50%_100%,rgba(245,197,66,0.12),transparent_48%)]"
+            className="pointer-events-none fixed inset-0 z-0 h-[100dvh] bg-[linear-gradient(180deg,rgba(3,8,23,0.2)_0%,rgba(3,8,23,0.18)_34%,rgba(3,8,23,0.68)_58%,#030817_100%),radial-gradient(ellipse_at_50%_18%,rgba(0,184,255,0.16),transparent_55%)]"
           />
 
           <motion.video
@@ -124,7 +130,7 @@ export function AdventureIntro({ isOpen, playerName, onStart }: AdventureIntroPr
             ref={skipButtonRef}
             type="button"
             onClick={handleClose}
-            className="absolute right-4 top-4 z-[130] min-h-10 rounded-full border border-white/15 bg-[#0A1B42]/80 px-4 text-xs font-semibold text-slate-300 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C542] sm:right-6 sm:top-6"
+            className="fixed right-4 top-4 z-[130] min-h-10 rounded-full border border-white/20 bg-[#07132E]/70 px-4 text-xs font-semibold text-slate-100 shadow-lg backdrop-blur-md transition-colors hover:bg-[#0A1B42] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C542] sm:right-6 sm:top-[max(1.5rem,env(safe-area-inset-top))]"
           >
             {isVideoPlaying ? 'Skip video' : 'Skip intro'}
           </button>
@@ -133,49 +139,45 @@ export function AdventureIntro({ isOpen, playerName, onStart }: AdventureIntroPr
             {!isVideoPlaying && (
               <motion.div
                 key="opening"
-                className="relative mx-auto flex min-h-[calc(100svh-2.5rem)] w-full max-w-3xl flex-col items-center justify-center"
+                className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-5xl items-end justify-center px-5 pb-[max(3rem,env(safe-area-inset-bottom))] pt-24 sm:px-10 sm:pb-14 sm:pt-28"
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -18 }}
                 transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
               >
-                <motion.p
-                  className="text-xs font-black uppercase tracking-[0.24em] text-[#F5C542]"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
+                <motion.section
+                  aria-labelledby="adventure-intro-title"
+                  className="w-full overflow-hidden bg-transparent text-center"
+                  initial={{ opacity: 0, y: 18, scale: 0.985 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ delay: 0.12, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  ISSATSo · Sousse
-                </motion.p>
-                <h1
-                  id="adventure-intro-title"
-                  className="mt-1 text-center font-display text-3xl font-black uppercase tracking-wide text-white sm:text-5xl"
-                >
-                  The Treasure Hunt
-                </h1>
-                <motion.div
-                  className="flex w-full flex-col items-center text-center"
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2, duration: 0.65 }}
-                >
-                  <p className="mt-6 max-w-xl text-sm leading-relaxed text-slate-200 sm:text-lg">
-                    {`Welcome, ${playerName}! The pirate Barbe-Rouill\u00e9e hid a treasure on the ISSATSo campus. G\u00e9rard, a thieving parrot who roams the grounds, stole the map to strengthen his nest and tore it apart. Follow his trail and rebuild the map to find the treasure.`}
-                  </p>
-                  {videoError && (
-                    <p role="alert" className="mt-4 text-sm text-amber-200">
-                      The intro video could not be played. You can skip it and begin the hunt.
+                  <div className="mx-auto flex max-w-3xl flex-col items-center">
+                    <h1
+                      id="adventure-intro-title"
+                      className="font-display text-4xl font-black uppercase leading-[0.95] tracking-wide text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)] sm:text-6xl md:text-7xl"
+                    >
+                      The Treasure Hunt
+                    </h1>
+                    <p className="mt-5 max-w-2xl text-sm leading-relaxed text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)] sm:mt-6 sm:text-lg">
+                      {`Welcome, ${playerName}. Gérard the parrot scattered Barbe-Rouillée’s treasure map across campus. Follow the clues, collect its pieces, and find the treasure.`}
                     </p>
-                  )}
-                  <motion.button
-                    ref={actionButtonRef}
-                    type="button"
-                    onClick={startStory}
-                    className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#F5C542] to-[#FDE68A] px-8 py-3 text-sm font-black uppercase tracking-wider text-[#07132E] shadow-[0_8px_30px_rgba(245,197,66,0.3)] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/70"
-                    whileTap={{ scale: 0.96 }}
-                  >
-                    Start the story <Waves className="h-5 w-5" aria-hidden="true" />
-                  </motion.button>
-                </motion.div>
+                    {videoError && (
+                      <p role="alert" className="mt-4 text-sm text-amber-200">
+                        The intro video could not be played. You can skip it and begin the hunt.
+                      </p>
+                    )}
+                    <motion.button
+                      ref={actionButtonRef}
+                      type="button"
+                      onClick={startStory}
+                      className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full border border-[#FFF2C8]/70 bg-gradient-to-br from-[#E8D39A] via-[#D6B86F] to-[#B78D3D] px-8 py-3 text-sm font-black uppercase tracking-wider text-[#07132E] shadow-[0_8px_28px_rgba(196,158,76,0.32)] transition-transform hover:scale-105 hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/70 sm:mt-7"
+                      whileTap={{ scale: 0.96 }}
+                    >
+                      Start the story <Waves className="h-5 w-5" aria-hidden="true" />
+                    </motion.button>
+                  </div>
+                </motion.section>
               </motion.div>
             )}
           </AnimatePresence>
