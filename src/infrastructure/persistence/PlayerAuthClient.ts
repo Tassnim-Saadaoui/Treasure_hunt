@@ -29,6 +29,11 @@ export interface ChallengeRules {
   time: number;
 }
 
+export interface TreasureHuntStatus {
+  treasureFound: boolean;
+  winnerName: string | null;
+}
+
 export interface PlayerAuthResult {
   player: PlayerRecord;
   progress: HuntProgressState;
@@ -222,6 +227,23 @@ export async function fetchLeaderboard(): Promise<LeaderboardEntry[]> {
     throw new PlayerAuthError('The leaderboard service returned incomplete data.', 502);
   }
   return payload.players;
+}
+
+export async function fetchTreasureHuntStatus(): Promise<TreasureHuntStatus> {
+  const payload = await post({ action: 'treasureStatus' }) as {
+    treasureFound?: unknown;
+    winnerName?: unknown;
+  } | null;
+  const treasureFound = payload?.treasureFound;
+  const winnerName = payload?.winnerName;
+  if (
+    typeof treasureFound !== 'boolean' ||
+    (winnerName !== null && typeof winnerName !== 'string') ||
+    (treasureFound && (typeof winnerName !== 'string' || !winnerName.trim()))
+  ) {
+    throw new PlayerAuthError('The game status service returned incomplete data.', 502);
+  }
+  return { treasureFound, winnerName };
 }
 
 export async function fetchChallengeRules(): Promise<ChallengeRules[]> {

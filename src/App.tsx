@@ -11,9 +11,11 @@ import {
   authenticatePlayer,
   getSavedPlayerCredentials,
   getAvatarPublicUrl,
+  fetchTreasureHuntStatus,
   PlayerAuthError,
   type PlayerAuthResult,
   type PlayerRecord,
+  type TreasureHuntStatus,
 } from './infrastructure/persistence/PlayerAuthClient';
 import { useAppRouter } from './lib/router/useAppRouter';
 import type { ChallengeId } from './domain/hunt/types';
@@ -24,6 +26,7 @@ import { ChatbotParadoxTransition } from './pages/home/components/ChatbotParadox
 import { ChallengePages } from './pages/challenges/page';
 import type { VoyageTransition } from './pages/home/components/TreasureTrailMap';
 import { PlayerAuthPage } from './pages/Login/Page';
+import { TreasureFoundPage } from './pages/TreasureFoundPage';
 import { UserRound } from 'lucide-react';
 
 function getLastVisitedRoute(playerId: string): string | null {
@@ -45,6 +48,9 @@ export default function App() {
   const [isAdventureIntroOpen, setIsAdventureIntroOpen] = useState(false);
   const [authRestoreError, setAuthRestoreError] = useState<string | null>(null);
   const [sessionPersistenceError, setSessionPersistenceError] = useState<string | null>(null);
+  const [treasureStatus, setTreasureStatus] = useState<TreasureHuntStatus | null>(null);
+  const [hasLoadedTreasureStatus, setHasLoadedTreasureStatus] = useState(false);
+  const [treasureStatusError, setTreasureStatusError] = useState<string | null>(null);
   const {
     state,
     isHydrated,
@@ -55,6 +61,44 @@ export default function App() {
     completeChallenge,
     completeChallengeWithoutScore,
   } = useTreasureHuntState(huntProgressRepository, authStatus === 'authenticated');
+
+  useEffect(() => {
+    let isCurrent = true;
+    let timeoutId: number | null = null;
+
+    const checkTreasureStatus = async () => {
+      let shouldPollAgain = true;
+      try {
+        const status = await fetchTreasureHuntStatus();
+        if (isCurrent) {
+          setTreasureStatus(status);
+          setTreasureStatusError(null);
+        }
+        shouldPollAgain = !status.treasureFound;
+      } catch (error: unknown) {
+        if (isCurrent) {
+          setTreasureStatusError(
+            error instanceof PlayerAuthError
+              ? error.message
+              : 'Could not check the hunt status. Retrying automatically.'
+          );
+        }
+      } finally {
+        if (isCurrent) {
+          setHasLoadedTreasureStatus(true);
+          if (shouldPollAgain) {
+            timeoutId = window.setTimeout(() => void checkTreasureStatus(), 5000);
+          }
+        }
+      }
+    };
+
+    void checkTreasureStatus();
+    return () => {
+      isCurrent = false;
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+    };
+  }, []);
 
   useEffect(() => {
     let isCurrent = true;
@@ -190,6 +234,29 @@ export default function App() {
     setVoyageTransition(null);
   }, []);
 
+  if (!hasLoadedTreasureStatus) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#061535] p-6 text-center text-slate-300">
+        <p role="status">Checking whether the hunt is still open…</p>
+      </main>
+    );
+  }
+
+  if (!treasureStatus) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#061535] p-6 text-center text-slate-300">
+        <p role="alert" className="max-w-lg text-red-200">
+          {treasureStatusError ?? 'Could not check the hunt status.'}
+        </p>
+        <p className="text-sm">Trying again automatically…</p>
+      </main>
+    );
+  }
+
+  if (treasureStatus.treasureFound && treasureStatus.winnerName) {
+    return <TreasureFoundPage winnerName={treasureStatus.winnerName} />;
+  }
+
   if (authStatus === 'restoring' || (authStatus === 'authenticated' && !isHydrated)) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#061535] p-6 text-center text-slate-300">
@@ -199,11 +266,25 @@ export default function App() {
   }
 
   if (route.view === 'login') {
-    return <PlayerAuthPage onAuthenticated={handleAuthenticated} initialError={authRestoreError} />;
+    return (
+      <>
+        {treasureStatusError && (
+          <p role="status" className="fixed left-4 right-4 top-4 z-50 rounded-xl bg-amber-950 p-3 text-center text-sm text-amber-100">
+            {treasureStatusError} Retrying automatically.
+          </p>
+        )}
+        <PlayerAuthPage onAuthenticated={handleAuthenticated} initialError={authRestoreError} />
+      </>
+    );
   }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#051029] text-slate-100">
+      {treasureStatusError && (
+        <p role="status" className="mx-4 mt-4 rounded-xl border border-amber-300/30 bg-amber-950/60 p-3 text-center text-sm text-amber-100 sm:mx-6 lg:mx-10">
+          {treasureStatusError} Retrying automatically.
+        </p>
+      )}
       <DroneDeliveryTransition
         isActive={isDroneEntryActive}
       />

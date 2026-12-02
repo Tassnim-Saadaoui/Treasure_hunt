@@ -39,7 +39,7 @@ export function AdventureIntro({ isOpen, playerName, onStart }: AdventureIntroPr
       if (event.key !== 'Tab') return;
 
       const focusableElements = dialogRef.current?.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        'button:not([disabled]), video[controls], [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
       );
       if (!focusableElements?.length) {
         event.preventDefault();
@@ -106,11 +106,12 @@ export function AdventureIntro({ isOpen, playerName, onStart }: AdventureIntroPr
 
           <motion.video
             ref={videoRef}
-            className="pointer-events-none fixed inset-0 z-[121] h-[100dvh] w-screen bg-black object-contain"
+            className={`fixed inset-0 z-[121] h-[100dvh] w-screen bg-black object-cover ${isVideoPlaying ? 'pointer-events-auto' : 'pointer-events-none'}`}
             src="/introvid/intro.mp4"
             preload="auto"
+            controls={isVideoPlaying}
             playsInline
-            tabIndex={-1}
+            tabIndex={isVideoPlaying ? 0 : -1}
             aria-hidden={!isVideoPlaying}
             aria-label="Treasure Hunt story intro video"
             initial={{ opacity: 0, scale: 1.015 }}

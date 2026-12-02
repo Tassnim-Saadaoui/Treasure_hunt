@@ -40,6 +40,11 @@ interface PlayerProgress {
   soundEnabled: boolean;
 }
 
+interface TreasureHuntStatusRow {
+  treasure_found: number;
+  winner_name: string | null;
+}
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'apikey, content-type',
@@ -290,6 +295,30 @@ async function getLeaderboard(): Promise<Response> {
   return jsonResponse({ players });
 }
 
+async function getTreasureHuntStatus(): Promise<Response> {
+  const rows = await databaseRequest(
+    databaseQuery('treasure_hunt_status', {
+      select: 'treasure_found,winner_name',
+      id: 'eq.1',
+      limit: '1',
+    })
+  ) as TreasureHuntStatusRow[];
+  const status = rows[0];
+  if (
+    !status ||
+    (status.treasure_found !== 0 && status.treasure_found !== 1) ||
+    (status.winner_name !== null && typeof status.winner_name !== 'string') ||
+    (status.treasure_found === 1 && !status.winner_name?.trim())
+  ) {
+    throw new Error('The treasure hunt status is missing or invalid.');
+  }
+
+  return jsonResponse({
+    treasureFound: status.treasure_found === 1,
+    winnerName: status.winner_name,
+  });
+}
+
 async function getChallengeRules(): Promise<Response> {
   const challenges = await databaseRequest(
     databaseQuery('challenge', {
@@ -332,6 +361,7 @@ Deno.serve(async (request) => {
     if (body.action === 'saveProgress') return await saveProgress(body);
     if (body.action === 'submitChallenge1') return await submitChallenge1(body);
     if (body.action === 'leaderboard') return await getLeaderboard();
+    if (body.action === 'treasureStatus') return await getTreasureHuntStatus();
     if (body.action === 'challengeRules') return await getChallengeRules();
     return jsonResponse({ error: 'Unknown player action.' }, 400);
   } catch (error) {
